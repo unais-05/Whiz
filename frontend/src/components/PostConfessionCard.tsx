@@ -164,14 +164,9 @@ export function PostConfessionCard({
 
             {/* Optional Hints */}
             <div className="space-y-2 rounded-xl border border-[#E2DFD6] bg-white/75 p-3">
-              <div>
-                <p className="text-xs font-bold text-[#141413]">
-                  Any hints about you?
-                </p>
-                <p className="text-[11px] text-[#78756E]">
-                  Optional — e.g. CSA, 2nd Year, Male (leave blank to hide)
-                </p>
-              </div>
+              <p className="text-xs font-bold text-[#141413]">
+                Any hints about you?
+              </p>
 
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <select
