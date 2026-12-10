@@ -8,7 +8,7 @@ type PostConfessionCardProps = {
   onViewWall: () => void;
 };
 
-const BRANCHES = ['CSA', 'CSP', 'CSC', 'CU', 'Triple E', 'ECA', 'ECB', 'ME', 'EB'];
+const BRANCHES = ['CSA', 'CSB', 'CSC', 'CU', 'EEE', 'ECA', 'ECB', 'EB', 'ME'];
 const YEARS = ['1st Year', '2nd Year', '3rd Year', '4th Year'];
 const GENDERS = ['Male', 'Female', 'Other'];
 
@@ -16,7 +16,7 @@ export function PostConfessionCard({
   isLight,
   onViewWall,
 }: PostConfessionCardProps) {
-  const [from, setFrom] = useState('Anonymous');
+  const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [hintBranch, setHintBranch] = useState('');
   const [hintYear, setHintYear] = useState('');
@@ -38,7 +38,7 @@ export function PostConfessionCard({
         hintGender,
         text,
       });
-      setFrom('Anonymous');
+      setFrom('');
       setTo('');
       setHintBranch('');
       setHintYear('');
@@ -143,7 +143,7 @@ export function PostConfessionCard({
                   value={from}
                   onChange={(e) => setFrom(e.target.value)}
                   placeholder="Anonymous"
-                  className="w-full rounded-xl border border-[#DDD9CE] bg-white px-3 py-2 text-base text-[#141413] outline-none transition placeholder:text-[#A8A499] focus:border-[#FF4D00] sm:text-sm"
+                  className="w-full rounded-xl border border-[#DDD9CE] bg-white px-3 py-2 text-base text-[#141413] outline-none transition placeholder:text-[#A8A499]/55 focus:border-[#FF4D00] sm:text-sm"
                 />
               </div>
 
