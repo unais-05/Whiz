@@ -37,7 +37,7 @@ const BURN_PRESETS = [15, 30, 60, 180];
 
 export default function App() {
   const initialKey = new URLSearchParams(window.location.search).get('key') || '';
-  const [tab, setTab] = useState<Tab>('unlock');
+  const [tab, setTab] = useState<Tab>(initialKey ? 'unlock' : 'confess');
   const [showWorkflow, setShowWorkflow] = useState(false);
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = localStorage.getItem('whiz_theme');
@@ -349,40 +349,125 @@ export default function App() {
           <>
             {/* Two-column hardware/editorial workspace */}
             <main className="grid items-center gap-7 py-6 lg:my-auto lg:grid-cols-[1.05fr_1.1fr] lg:gap-16 lg:py-8">
-              {/* Left: Editorial context + tactile mode switch */}
+              {/* Left: Dynamic Hero context + tactile mode switch */}
               <div className="space-y-6 sm:space-y-8">
-                <div className="space-y-3 sm:space-y-4">
-                  <h1
-                    className={`font-display text-4xl leading-[1.03] font-extrabold tracking-tight sm:text-5xl lg:text-[3.75rem] ${
-                      isLight ? 'text-[#141413]' : 'text-[#F4F2EC]'
-                    }`}
-                  >
-                    Drop a secret.
-                    <br />
-                    <span className="font-hand text-5xl font-bold text-[#FF4D00] sm:text-6xl lg:text-[4.5rem]">
-                      Or confess freely.
-                    </span>
-                  </h1>
-                  <p
-                    className={`max-w-md text-sm leading-relaxed sm:text-[15px] ${
-                      isLight ? 'text-[#5C5A54]' : 'text-[#A8A59E]'
-                    }`}
-                  >
-                    Send encrypted notes with a{' '}
-                    <code
-                      className={`font-mono-code rounded px-1.5 py-0.5 text-xs ${
-                        isLight
-                          ? 'bg-[#E6E2D8] text-[#141413]'
-                          : 'bg-[#23221F] text-[#F4F2EC]'
-                      }`}
+                <AnimatePresence mode="wait">
+                  {tab === 'confess' && (
+                    <motion.div
+                      key="hero-confess"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18 }}
+                      className="space-y-3 sm:space-y-4"
                     >
-                      phrase--code
-                    </code>{' '}
-                    that burn to ash, or post anonymously to the confession wall.
-                  </p>
-                </div>
+                      <h1
+                        className={`font-display text-4xl leading-[1.03] font-extrabold tracking-tight sm:text-5xl lg:text-[3.75rem] ${
+                          isLight ? 'text-[#141413]' : 'text-[#F4F2EC]'
+                        }`}
+                      >
+                        Say what you feel.
+                        <br />
+                        <span className="font-hand text-5xl font-bold text-[#FF4D00] sm:text-6xl lg:text-[4.5rem]">
+                          100% anonymous.
+                        </span>
+                      </h1>
+                      <p
+                        className={`max-w-md text-sm leading-relaxed sm:text-[15px] ${
+                          isLight ? 'text-[#5C5A54]' : 'text-[#A8A59E]'
+                        }`}
+                      >
+                        Drop a confession onto the public wall with optional
+                        branch, year, or gender hints. No account needed, no
+                        names attached.
+                      </p>
+                    </motion.div>
+                  )}
 
-                {/* Liquid-glass segmented switcher */}
+                  {tab === 'unlock' && (
+                    <motion.div
+                      key="hero-unlock"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18 }}
+                      className="space-y-3 sm:space-y-4"
+                    >
+                      <h1
+                        className={`font-display text-4xl leading-[1.03] font-extrabold tracking-tight sm:text-5xl lg:text-[3.75rem] ${
+                          isLight ? 'text-[#141413]' : 'text-[#F4F2EC]'
+                        }`}
+                      >
+                        Got a secret key?
+                        <br />
+                        <span className="font-hand text-5xl font-bold text-[#FF4D00] sm:text-6xl lg:text-[4.5rem]">
+                          Read before it burns.
+                        </span>
+                      </h1>
+                      <p
+                        className={`max-w-md text-sm leading-relaxed sm:text-[15px] ${
+                          isLight ? 'text-[#5C5A54]' : 'text-[#A8A59E]'
+                        }`}
+                      >
+                        Paste the{' '}
+                        <code
+                          className={`font-mono-code rounded px-1.5 py-0.5 text-xs ${
+                            isLight
+                              ? 'bg-[#E6E2D8] text-[#141413]'
+                              : 'bg-[#23221F] text-[#F4F2EC]'
+                          }`}
+                        >
+                          phrase--code
+                        </code>{' '}
+                        shared with you to unlock a private note before it turns
+                        to ash.
+                      </p>
+                    </motion.div>
+                  )}
+
+                  {tab === 'create' && (
+                    <motion.div
+                      key="hero-create"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18 }}
+                      className="space-y-3 sm:space-y-4"
+                    >
+                      <h1
+                        className={`font-display text-4xl leading-[1.03] font-extrabold tracking-tight sm:text-5xl lg:text-[3.75rem] ${
+                          isLight ? 'text-[#141413]' : 'text-[#F4F2EC]'
+                        }`}
+                      >
+                        Seal a private note.
+                        <br />
+                        <span className="font-hand text-5xl font-bold text-[#FF4D00] sm:text-6xl lg:text-[4.5rem]">
+                          Vanish on cue.
+                        </span>
+                      </h1>
+                      <p
+                        className={`max-w-md text-sm leading-relaxed sm:text-[15px] ${
+                          isLight ? 'text-[#5C5A54]' : 'text-[#A8A59E]'
+                        }`}
+                      >
+                        Encrypt a message behind a unique{' '}
+                        <code
+                          className={`font-mono-code rounded px-1.5 py-0.5 text-xs ${
+                            isLight
+                              ? 'bg-[#E6E2D8] text-[#141413]'
+                              : 'bg-[#23221F] text-[#F4F2EC]'
+                          }`}
+                        >
+                          phrase--code
+                        </code>{' '}
+                        and set its burn timer. Share the key without revealing
+                        who you are.
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {/* Liquid-glass segmented switcher (Confession primary, Secrets secondary) */}
                 <LayoutGroup id="whiz-mode-tabs">
                   <div
                     className={`grid w-full grid-cols-3 items-center rounded-full border p-1 backdrop-blur-md sm:inline-flex sm:w-auto ${
@@ -391,6 +476,43 @@ export default function App() {
                         : 'border-white/15 bg-white/[0.06] shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]'
                     }`}
                   >
+                    <button
+                      type="button"
+                      onClick={() => setTab('confess')}
+                      className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-2 text-[11px] font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-4 sm:text-xs ${
+                        tab === 'confess'
+                          ? isLight
+                            ? 'text-[#141413]'
+                            : 'text-white'
+                          : isLight
+                            ? 'text-[#6E6B64] hover:text-[#141413]'
+                            : 'text-[#A8A59E] hover:text-white'
+                      }`}
+                    >
+                      {tab === 'confess' && (
+                        <motion.span
+                          layoutId="liquid-pill"
+                          transition={{
+                            type: 'spring',
+                            stiffness: 260,
+                            damping: 28,
+                            mass: 0.9,
+                          }}
+                          className={`absolute inset-0 -z-10 rounded-full border backdrop-blur-md ${
+                            isLight
+                              ? 'border-black/10 bg-white/90 shadow-[0_2px_10px_rgba(0,0,0,0.08)]'
+                              : 'border-white/25 bg-white/15 shadow-[0_2px_14px_rgba(255,77,0,0.22),inset_0_1px_1px_rgba(255,255,255,0.35)]'
+                          }`}
+                        />
+                      )}
+                      <MessageSquareQuote
+                        className={`h-3.5 w-3.5 shrink-0 transition-colors duration-200 ${
+                          tab === 'confess' ? 'text-[#FF4D00]' : 'opacity-70'
+                        }`}
+                      />
+                      Post confession
+                    </button>
+
                     <button
                       type="button"
                       onClick={() => setTab('unlock')}
@@ -463,43 +585,6 @@ export default function App() {
                         }`}
                       />
                       Create a secret
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setTab('confess')}
-                      className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-2 text-[11px] font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-4 sm:text-xs ${
-                        tab === 'confess'
-                          ? isLight
-                            ? 'text-[#141413]'
-                            : 'text-white'
-                          : isLight
-                            ? 'text-[#6E6B64] hover:text-[#141413]'
-                            : 'text-[#A8A59E] hover:text-white'
-                      }`}
-                    >
-                      {tab === 'confess' && (
-                        <motion.span
-                          layoutId="liquid-pill"
-                          transition={{
-                            type: 'spring',
-                            stiffness: 260,
-                            damping: 28,
-                            mass: 0.9,
-                          }}
-                          className={`absolute inset-0 -z-10 rounded-full border backdrop-blur-md ${
-                            isLight
-                              ? 'border-black/10 bg-white/90 shadow-[0_2px_10px_rgba(0,0,0,0.08)]'
-                              : 'border-white/25 bg-white/15 shadow-[0_2px_14px_rgba(255,77,0,0.22),inset_0_1px_1px_rgba(255,255,255,0.35)]'
-                          }`}
-                        />
-                      )}
-                      <MessageSquareQuote
-                        className={`h-3.5 w-3.5 shrink-0 transition-colors duration-200 ${
-                          tab === 'confess' ? 'text-[#FF4D00]' : 'opacity-70'
-                        }`}
-                      />
-                      Post confession
                     </button>
                   </div>
                 </LayoutGroup>

@@ -21,56 +21,41 @@ const REPORT_REASONS = [
 
 const BRANCH_FILTERS = ['All', 'CSA', 'CSB', 'CSC', 'CU', 'EEE', 'ECA', 'ECB', 'EB', 'ME'];
 
-// Cycles through 3 subtle, clean card border/surface variations every 10 confessions
+// Consistent card surface matching dark/light mode, with only a subtle border change every 10 posts
 function getCardTheme(index: number, isLight: boolean) {
   const bucket = Math.floor(index / 10) % 3;
 
-  if (bucket === 0) {
-    // Batch 1 (1-10): Crisp paper card with subtle left accent border
+  const borderClass =
+    bucket === 0
+      ? isLight
+        ? 'border-[#E2DFD6]'
+        : 'border-[#2B2925]'
+      : bucket === 1
+        ? 'border-[#FF4D00]/40'
+        : isLight
+          ? 'border-dashed border-[#C7C2B6]'
+          : 'border-dashed border-[#4A463E]';
+
+  if (isLight) {
     return {
-      card: isLight
-        ? 'border-[#DFDDD4] border-l-2 border-l-[#FF4D00]/70 bg-white shadow-[0_6px_20px_rgba(17,17,17,0.04)] text-[#141413]'
-        : 'border-[#34322E] border-l-2 border-l-[#FF4D00]/70 bg-[#F4F2EC] text-[#141413]',
+      card: `${borderClass} bg-white text-[#141413] shadow-[0_4px_16px_rgba(17,17,17,0.03)]`,
       from: 'text-[#141413]',
       to: 'text-[#FF4D00]',
-      quote: 'text-[#141413]',
-      hint: 'bg-[#E8E4DA] text-[#3F3D38]',
-      meta: 'border-black/[0.08] text-[#6E6B64]',
-      reportBtn: 'text-[#6E6B64] hover:bg-black/5 hover:text-[#FF4D00]',
+      quote: 'text-[#262522]',
+      hint: 'bg-[#F4F2EC] text-[#5C5A54]',
+      meta: 'border-[#F0EEE8] text-[#78756E]',
+      reportBtn: 'text-[#78756E] hover:bg-black/5 hover:text-[#FF4D00]',
     };
   }
 
-  if (bucket === 1) {
-    // Batch 2 (11-20): Matte charcoal card with subtle border
-    return {
-      card:
-        'border-[#383631] bg-[#1D1C19] text-[#F4F2EC] shadow-[0_8px_24px_rgba(0,0,0,0.18)]',
-      from: 'text-[#F4F2EC]',
-      to: 'text-[#FF6B2B]',
-      quote: 'text-[#EAE7DF]',
-      hint: 'bg-[#2C2A25] text-[#D8D4C8]',
-      meta: 'border-white/[0.08] text-[#8E8B83]',
-      reportBtn: 'text-[#8E8B83] hover:bg-white/10 hover:text-[#FF6B2B]',
-    };
-  }
-
-  // Batch 3 (21-30): Subtle warm-tinted border & soft surface (no loud bright fill)
   return {
-    card: isLight
-      ? 'border-[#FF4D00]/30 bg-[#FDF9F7] shadow-[0_6px_20px_rgba(17,17,17,0.04)] text-[#141413]'
-      : 'border-[#FF4D00]/35 bg-[#221E1C] text-[#F4F2EC] shadow-[0_8px_24px_rgba(0,0,0,0.18)]',
-    from: isLight ? 'text-[#141413]' : 'text-[#F4F2EC]',
-    to: 'text-[#FF4D00]',
-    quote: isLight ? 'text-[#141413]' : 'text-[#EAE7DF]',
-    hint: isLight
-      ? 'bg-[#F5E7E0] text-[#5C3A2B]'
-      : 'bg-[#332924] text-[#F2D5C8]',
-    meta: isLight
-      ? 'border-black/[0.07] text-[#6E6B64]'
-      : 'border-white/[0.08] text-[#9E8F88]',
-    reportBtn: isLight
-      ? 'text-[#6E6B64] hover:bg-black/5 hover:text-[#FF4D00]'
-      : 'text-[#9E8F88] hover:bg-white/10 hover:text-[#FF6B2B]',
+    card: `${borderClass} bg-[#191816]/95 text-[#F4F2EC]`,
+    from: 'text-[#F4F2EC]',
+    to: 'text-[#FF6B2B]',
+    quote: 'text-[#E5E2D9]',
+    hint: 'bg-[#252320] text-[#B8B4AA]',
+    meta: 'border-[#272521] text-[#8E8B83]',
+    reportBtn: 'text-[#8E8B83] hover:bg-white/5 hover:text-[#FF6B2B]',
   };
 }
 
