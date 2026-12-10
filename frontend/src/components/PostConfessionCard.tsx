@@ -8,10 +8,19 @@ type PostConfessionCardProps = {
   onViewWall: () => void;
 };
 
+const BRANCHES = ['CSA', 'CSP', 'CSC', 'CU', 'Triple E', 'ECA', 'ECB', 'ME', 'EB'];
+const YEARS = ['1st Year', '2nd Year', '3rd Year', '4th Year'];
+const GENDERS = ['Male', 'Female', 'Other'];
+
 export function PostConfessionCard({
   isLight,
   onViewWall,
 }: PostConfessionCardProps) {
+  const [from, setFrom] = useState('Anonymous');
+  const [to, setTo] = useState('');
+  const [hintBranch, setHintBranch] = useState('');
+  const [hintYear, setHintYear] = useState('');
+  const [hintGender, setHintGender] = useState('');
   const [text, setText] = useState('');
   const [status, setStatus] = useState<'idle' | 'posting' | 'posted'>('idle');
   const [error, setError] = useState('');
@@ -21,7 +30,19 @@ export function PostConfessionCard({
     setError('');
     setStatus('posting');
     try {
-      await api.createConfession(text);
+      await api.createConfession({
+        from: from.trim() || 'Anonymous',
+        to: to.trim(),
+        hintBranch,
+        hintYear,
+        hintGender,
+        text,
+      });
+      setFrom('Anonymous');
+      setTo('');
+      setHintBranch('');
+      setHintYear('');
+      setHintGender('');
       setText('');
       setStatus('posted');
     } catch (err) {
@@ -94,9 +115,9 @@ export function PostConfessionCard({
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2 }}
             onSubmit={handleSubmit}
-            className="space-y-4"
+            className="space-y-3.5"
           >
-            <div className="flex items-center justify-between border-b border-dashed border-[#D8D4C9] pb-4">
+            <div className="flex items-center justify-between border-b border-dashed border-[#D8D4C9] pb-3.5">
               <div>
                 <span className="font-mono-code text-[10px] uppercase tracking-widest text-[#8E8B83]">
                   DROP // CONFESS
@@ -110,15 +131,99 @@ export function PostConfessionCard({
               </span>
             </div>
 
+            {/* From & To */}
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <div>
+                <label className="font-mono-code mb-1 block text-[10px] uppercase tracking-wider text-[#6E6B64]">
+                  From
+                </label>
+                <input
+                  type="text"
+                  maxLength={60}
+                  value={from}
+                  onChange={(e) => setFrom(e.target.value)}
+                  placeholder="Anonymous"
+                  className="w-full rounded-xl border border-[#DDD9CE] bg-white px-3 py-2 text-base text-[#141413] outline-none transition placeholder:text-[#A8A499] focus:border-[#FF4D00] sm:text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="font-mono-code mb-1 block text-[10px] uppercase tracking-wider text-[#6E6B64]">
+                  To
+                </label>
+                <input
+                  type="text"
+                  maxLength={60}
+                  value={to}
+                  onChange={(e) => setTo(e.target.value)}
+                  placeholder="Someone (optional)"
+                  className="w-full rounded-xl border border-[#DDD9CE] bg-white px-3 py-2 text-base text-[#141413] outline-none transition placeholder:text-[#A8A499] focus:border-[#FF4D00] sm:text-sm"
+                />
+              </div>
+            </div>
+
+            {/* Optional Hints */}
+            <div className="space-y-2 rounded-xl border border-[#E2DFD6] bg-white/75 p-3">
+              <div>
+                <p className="text-xs font-bold text-[#141413]">
+                  Any hints about you?
+                </p>
+                <p className="text-[11px] text-[#78756E]">
+                  Optional — e.g. CSA, 2nd Year, Male (leave blank to hide)
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <select
+                  value={hintBranch}
+                  onChange={(e) => setHintBranch(e.target.value)}
+                  className="w-full rounded-lg border border-[#DDD9CE] bg-white px-2.5 py-2 text-base text-[#141413] outline-none focus:border-[#FF4D00] sm:text-xs"
+                >
+                  <option value="">Select Branch</option>
+                  {BRANCHES.map((b) => (
+                    <option key={b} value={b}>
+                      {b}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  value={hintYear}
+                  onChange={(e) => setHintYear(e.target.value)}
+                  className="w-full rounded-lg border border-[#DDD9CE] bg-white px-2.5 py-2 text-base text-[#141413] outline-none focus:border-[#FF4D00] sm:text-xs"
+                >
+                  <option value="">Select Year</option>
+                  {YEARS.map((y) => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  value={hintGender}
+                  onChange={(e) => setHintGender(e.target.value)}
+                  className="w-full rounded-lg border border-[#DDD9CE] bg-white px-2.5 py-2 text-base text-[#141413] outline-none focus:border-[#FF4D00] sm:text-xs"
+                >
+                  <option value="">Select Gender</option>
+                  {GENDERS.map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
             <div>
               <textarea
-                rows={4}
+                rows={3}
                 maxLength={500}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Say what you’ve been holding back... no account needed."
                 required
-                className="w-full resize-none rounded-xl border border-[#DDD9CE] bg-white px-3.5 py-3 text-base text-[#141413] outline-none transition placeholder:text-[#A8A499] focus:border-[#FF4D00] sm:text-sm"
+                className="w-full resize-none rounded-xl border border-[#DDD9CE] bg-white px-3.5 py-2.5 text-base text-[#141413] outline-none transition placeholder:text-[#A8A499] focus:border-[#FF4D00] sm:text-sm"
               />
             </div>
 

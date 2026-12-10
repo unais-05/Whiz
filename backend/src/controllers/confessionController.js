@@ -55,10 +55,10 @@ const getConfessions = async (req, res) => {
     await seedDummyConfessionsIfEmpty();
 
     // Only return confessions that are NOT hidden by an admin.
-    // Explicitly select `text createdAt` so `reports` is NEVER leaked to the public!
+    // Explicitly select fields so `reports` is NEVER leaked to the public!
     const confessions = await Confession.find({ isHidden: false })
       .sort('-createdAt')
-      .select('text createdAt');
+      .select('from to hintBranch hintYear hintGender text createdAt');
 
     res.status(200).json({
       status: 'success',
@@ -79,8 +79,23 @@ const getConfessions = async (req, res) => {
 
 const createConfession = async (req, res) => {
   try {
-    // Example req.body: { text: 'I actually love Monday mornings.' }
-    const { text } = req.body;
+    // Example req.body:
+    // {
+    //   from: 'Anonymous',
+    //   to: 'Someone in CSA',
+    //   hintBranch: 'CSA',
+    //   hintYear: '2nd Year',
+    //   hintGender: 'Male',
+    //   text: 'I actually love Monday mornings.'
+    // }
+    const {
+      text,
+      from,
+      to = '',
+      hintBranch = '',
+      hintYear = '',
+      hintGender = '',
+    } = req.body;
 
     if (!text || typeof text !== 'string' || !text.trim()) {
       return res.status(400).json({
@@ -89,13 +104,28 @@ const createConfession = async (req, res) => {
       });
     }
 
-    const confession = await Confession.create({ text: text.trim() });
+    const cleanFrom =
+      typeof from === 'string' && from.trim() ? from.trim() : 'Anonymous';
+
+    const confession = await Confession.create({
+      from: cleanFrom,
+      to: typeof to === 'string' ? to.trim() : '',
+      hintBranch: typeof hintBranch === 'string' ? hintBranch.trim() : '',
+      hintYear: typeof hintYear === 'string' ? hintYear.trim() : '',
+      hintGender: typeof hintGender === 'string' ? hintGender.trim() : '',
+      text: text.trim(),
+    });
 
     res.status(201).json({
       status: 'success',
       data: {
         confession: {
           _id: confession._id,
+          from: confession.from,
+          to: confession.to,
+          hintBranch: confession.hintBranch,
+          hintYear: confession.hintYear,
+          hintGender: confession.hintGender,
           text: confession.text,
           createdAt: confession.createdAt,
         },

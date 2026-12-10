@@ -73,6 +73,11 @@ export type UnlockedSecret = {
 
 export type Confession = {
   _id: string;
+  from?: string;
+  to?: string;
+  hintBranch?: string;
+  hintYear?: string;
+  hintGender?: string;
   text: string;
   createdAt: string;
 };
@@ -174,10 +179,17 @@ export const api = {
       '/confessions'
     ),
 
-  createConfession: (text: string) =>
+  createConfession: (payload: {
+    text: string;
+    from?: string;
+    to?: string;
+    hintBranch?: string;
+    hintYear?: string;
+    hintGender?: string;
+  }) =>
     request<{ status: string; data: { confession: Confession } }>('/confessions', {
       method: 'POST',
-      body: JSON.stringify({ text }),
+      body: JSON.stringify(payload),
     }),
 
   reportConfession: (

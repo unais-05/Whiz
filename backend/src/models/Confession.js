@@ -6,11 +6,16 @@ const mongoose = require('mongoose');
 // Example document saved in the "confessions" collection:
 // {
 //   _id: ObjectId('67584c...'),
-//   text: 'I still check my exes Spotify playlists to see what mood they are in.',
+//   from: 'Anonymous',
+//   to: 'Library 3rd floor',
+//   hintBranch: 'CSA',
+//   hintYear: '2nd Year',
+//   hintGender: 'Male',
+//   text: 'You dropped your pen and smiled, made my whole week.',
 //   isHidden: false,
 //   reports: [
 //     {
-//       reporter: ObjectId('67582a1f9c4b2e001234abcd'), // References User._id
+//       reporter: ObjectId('67582a1f9c4b2e001234abcd'),
 //       reason: 'Harassment',
 //       message: 'Targets someone in our class',
 //       createdAt: 2026-12-10T11:00:00.000Z
@@ -45,6 +50,38 @@ const reportSchema = new mongoose.Schema(
 
 const confessionSchema = new mongoose.Schema(
   {
+    from: {
+      type: String,
+      trim: true,
+      default: 'Anonymous',
+      maxlength: [60, 'From name cannot exceed 60 characters'],
+    },
+
+    to: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: [60, 'To name cannot exceed 60 characters'],
+    },
+
+    hintBranch: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+
+    hintYear: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+
+    hintGender: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+
     text: {
       type: String,
       required: [true, 'Please write a confession'],

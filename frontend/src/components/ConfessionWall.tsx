@@ -160,35 +160,64 @@ export function ConfessionWall({
 
       {!loading && !loadError && (
         <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-          {confessions.map((item, idx) => (
-            <article
-              key={item._id}
-              className={`flex flex-col justify-between rounded-xl border p-4.5 transition ${getCardPatternClass(
-                idx,
-                isLight
-              )}`}
-            >
-              <p className="text-sm leading-relaxed text-[#141413]">
-                “{item.text}”
-              </p>
+          {confessions.map((item, idx) => {
+            const hints = [
+              item.hintBranch,
+              item.hintYear,
+              item.hintGender,
+            ].filter(Boolean);
 
-              <div className="mt-4 flex items-center justify-between border-t border-black/[0.06] pt-2.5 text-[11px] text-[#6E6B64]">
-                <span className="font-mono-code">
-                  #{confessions.length - idx} ·{' '}
-                  {new Date(item.createdAt).toLocaleDateString()}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleOpenReport(item)}
-                  className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[#6E6B64] transition hover:bg-black/5 hover:text-[#FF4D00]"
-                  title={user ? 'Report this confession' : 'Sign in to report'}
-                >
-                  <Flag className="h-3 w-3" />
-                  <span>Report</span>
-                </button>
-              </div>
-            </article>
-          ))}
+            return (
+              <article
+                key={item._id}
+                className={`flex flex-col justify-between rounded-xl border p-4.5 transition ${getCardPatternClass(
+                  idx,
+                  isLight
+                )}`}
+              >
+                <div className="space-y-2.5">
+                  {/* From / To header */}
+                  <div className="font-mono-code flex flex-wrap items-center gap-1.5 text-[11px] text-[#6E6B64]">
+                    <span className="font-semibold text-[#141413]">
+                      From: {item.from || 'Anonymous'}
+                    </span>
+                    {item.to && (
+                      <span>
+                        → <span className="font-medium text-[#FF4D00]">To: {item.to}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="text-sm leading-relaxed text-[#141413]">
+                    “{item.text}”
+                  </p>
+
+                  {/* Show hints ONLY if at least one was selected */}
+                  {hints.length > 0 && (
+                    <p className="font-mono-code text-[11px] font-medium text-[#5C5A54]">
+                      Hint: {hints.join(' · ')}
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-4 flex items-center justify-between border-t border-black/[0.06] pt-2.5 text-[11px] text-[#6E6B64]">
+                  <span className="font-mono-code">
+                    #{confessions.length - idx} ·{' '}
+                    {new Date(item.createdAt).toLocaleDateString()}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenReport(item)}
+                    className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[#6E6B64] transition hover:bg-black/5 hover:text-[#FF4D00]"
+                    title={user ? 'Report this confession' : 'Sign in to report'}
+                  >
+                    <Flag className="h-3 w-3" />
+                    <span>Report</span>
+                  </button>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
 
