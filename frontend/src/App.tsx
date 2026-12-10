@@ -7,8 +7,10 @@ import {
   Link2,
   Lock,
   LogOut,
+  MessageSquareQuote,
   Moon,
   Plus,
+  Shield,
   Sun,
   Trash2,
   Unlock,
@@ -18,6 +20,8 @@ import { WhisperBackground } from '@/components/ui/whisper-background';
 import { WorkflowModal } from '@/components/ui/workflow-modal';
 import { WhizLogo } from '@/components/ui/whiz-logo';
 import { AshSecretReveal } from '@/components/AshSecretReveal';
+import { ConfessionWall } from '@/components/ConfessionWall';
+import { AdminDashboard } from '@/components/AdminDashboard';
 import {
   api,
   type SecretSummary,
@@ -25,7 +29,7 @@ import {
   type User,
 } from '@/lib/api';
 
-type Tab = 'unlock' | 'create';
+type Tab = 'unlock' | 'create' | 'confessions' | 'admin';
 type AuthMode = 'login' | 'signup';
 type Theme = 'dark' | 'light';
 
@@ -237,6 +241,25 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2 text-xs sm:gap-2.5">
+            {user?.role === 'admin' && (
+              <button
+                type="button"
+                onClick={() =>
+                  setTab(tab === 'admin' ? 'unlock' : 'admin')
+                }
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 transition sm:px-3 sm:py-1.5 ${
+                  tab === 'admin'
+                    ? 'border-[#FF4D00] bg-[#FF4D00] text-white'
+                    : isLight
+                      ? 'border-[#DFDDD4] bg-white text-[#141413] hover:border-[#FF4D00]'
+                      : 'border-[#2D2C28] bg-[#1B1A18] text-[#F4F2EC] hover:border-[#FF4D00]'
+                }`}
+              >
+                <Shield className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Admin</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={toggleTheme}
@@ -300,128 +323,187 @@ export default function App() {
           </div>
         </header>
 
-        {/* Two-column hardware/editorial workspace */}
-        <main className="grid items-center gap-7 py-6 lg:my-auto lg:grid-cols-[1.05fr_1.1fr] lg:gap-16 lg:py-8">
-          {/* Left: Editorial context + tactile mode switch */}
-          <div className="space-y-6 sm:space-y-8">
-            <div className="space-y-3 sm:space-y-4">
-              <h1
-                className={`font-display text-4xl leading-[1.03] font-extrabold tracking-tight sm:text-5xl lg:text-[3.75rem] ${
-                  isLight ? 'text-[#141413]' : 'text-[#F4F2EC]'
-                }`}
-              >
-                Whisper once.
-                <br />
-                <span className="font-hand text-5xl font-bold text-[#FF4D00] sm:text-6xl lg:text-[4.5rem]">
-                  Vanish completely.
-                </span>
-              </h1>
-              <p
-                className={`max-w-md text-sm leading-relaxed sm:text-[15px] ${
-                  isLight ? 'text-[#5C5A54]' : 'text-[#A8A59E]'
-                }`}
-              >
-                Hide a note behind a{' '}
-                <code
-                  className={`font-mono-code rounded px-1.5 py-0.5 text-xs ${
-                    isLight
-                      ? 'bg-[#E6E2D8] text-[#141413]'
-                      : 'bg-[#23221F] text-[#F4F2EC]'
-                  }`}
-                >
-                  phrase--code
-                </code>
-                . Anyone with the key can read it before it turns to ash.
-              </p>
-            </div>
-
-            {/* Liquid-glass segmented switcher */}
-            <LayoutGroup id="whiz-mode-tabs">
-              <div
-                className={`grid w-full grid-cols-2 items-center rounded-full border p-1 backdrop-blur-md sm:inline-flex sm:w-auto ${
-                  isLight
-                    ? 'border-black/10 bg-white/60 shadow-[inset_0_1px_1px_rgba(255,255,255,0.8)]'
-                    : 'border-white/15 bg-white/[0.06] shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]'
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => setTab('unlock')}
-                  className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-4 ${
-                    tab === 'unlock'
-                      ? isLight
-                        ? 'text-[#141413]'
-                        : 'text-white'
-                      : isLight
-                        ? 'text-[#6E6B64] hover:text-[#141413]'
-                        : 'text-[#A8A59E] hover:text-white'
-                  }`}
-                >
-                  {tab === 'unlock' && (
-                    <motion.span
-                      layoutId="liquid-pill"
-                      transition={{
-                        type: 'spring',
-                        stiffness: 260,
-                        damping: 28,
-                        mass: 0.9,
-                      }}
-                      className={`absolute inset-0 -z-10 rounded-full border backdrop-blur-md ${
-                        isLight
-                          ? 'border-black/10 bg-white/90 shadow-[0_2px_10px_rgba(0,0,0,0.08)]'
-                          : 'border-white/25 bg-white/15 shadow-[0_2px_14px_rgba(255,77,0,0.22),inset_0_1px_1px_rgba(255,255,255,0.35)]'
+        {/* Admin Dashboard View */}
+        {tab === 'admin' && user?.role === 'admin' && token ? (
+          <main className="py-8">
+            <AdminDashboard token={token} isLight={isLight} />
+          </main>
+        ) : (
+          <>
+            {/* Two-column hardware/editorial workspace */}
+            <main
+              className={`grid items-center gap-7 py-6 lg:gap-16 lg:py-8 ${
+                tab === 'confessions'
+                  ? 'lg:grid-cols-1'
+                  : 'lg:my-auto lg:grid-cols-[1.05fr_1.1fr]'
+              }`}
+            >
+              {/* Left: Editorial context + tactile mode switch */}
+              <div className="space-y-6 sm:space-y-8">
+                {tab !== 'confessions' && (
+                  <div className="space-y-3 sm:space-y-4">
+                    <h1
+                      className={`font-display text-4xl leading-[1.03] font-extrabold tracking-tight sm:text-5xl lg:text-[3.75rem] ${
+                        isLight ? 'text-[#141413]' : 'text-[#F4F2EC]'
                       }`}
-                    />
-                  )}
-                  <Unlock
-                    className={`h-3.5 w-3.5 transition-colors duration-200 ${
-                      tab === 'unlock' ? 'text-[#FF4D00]' : 'opacity-70'
-                    }`}
-                  />
-                  View a secret
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setTab('create')}
-                  className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-4 ${
-                    tab === 'create'
-                      ? isLight
-                        ? 'text-[#141413]'
-                        : 'text-white'
-                      : isLight
-                        ? 'text-[#6E6B64] hover:text-[#141413]'
-                        : 'text-[#A8A59E] hover:text-white'
-                  }`}
-                >
-                  {tab === 'create' && (
-                    <motion.span
-                      layoutId="liquid-pill"
-                      transition={{
-                        type: 'spring',
-                        stiffness: 260,
-                        damping: 28,
-                        mass: 0.9,
-                      }}
-                      className={`absolute inset-0 -z-10 rounded-full border backdrop-blur-md ${
-                        isLight
-                          ? 'border-black/10 bg-white/90 shadow-[0_2px_10px_rgba(0,0,0,0.08)]'
-                          : 'border-white/25 bg-white/15 shadow-[0_2px_14px_rgba(255,77,0,0.22),inset_0_1px_1px_rgba(255,255,255,0.35)]'
+                    >
+                      Whisper once.
+                      <br />
+                      <span className="font-hand text-5xl font-bold text-[#FF4D00] sm:text-6xl lg:text-[4.5rem]">
+                        Vanish completely.
+                      </span>
+                    </h1>
+                    <p
+                      className={`max-w-md text-sm leading-relaxed sm:text-[15px] ${
+                        isLight ? 'text-[#5C5A54]' : 'text-[#A8A59E]'
                       }`}
-                    />
-                  )}
-                  <Plus
-                    className={`h-3.5 w-3.5 transition-colors duration-200 ${
-                      tab === 'create' ? 'text-[#FF4D00]' : 'opacity-70'
+                    >
+                      Hide a note behind a{' '}
+                      <code
+                        className={`font-mono-code rounded px-1.5 py-0.5 text-xs ${
+                          isLight
+                            ? 'bg-[#E6E2D8] text-[#141413]'
+                            : 'bg-[#23221F] text-[#F4F2EC]'
+                        }`}
+                      >
+                        phrase--code
+                      </code>
+                      . Anyone with the key can read it before it turns to ash.
+                    </p>
+                  </div>
+                )}
+
+                {/* Liquid-glass segmented switcher */}
+                <LayoutGroup id="whiz-mode-tabs">
+                  <div
+                    className={`grid w-full grid-cols-3 items-center rounded-full border p-1 backdrop-blur-md sm:inline-flex sm:w-auto ${
+                      isLight
+                        ? 'border-black/10 bg-white/60 shadow-[inset_0_1px_1px_rgba(255,255,255,0.8)]'
+                        : 'border-white/15 bg-white/[0.06] shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]'
                     }`}
-                  />
-                  Create a secret
-                </button>
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setTab('unlock')}
+                      className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 py-2 text-[11px] font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-4 sm:text-xs ${
+                        tab === 'unlock'
+                          ? isLight
+                            ? 'text-[#141413]'
+                            : 'text-white'
+                          : isLight
+                            ? 'text-[#6E6B64] hover:text-[#141413]'
+                            : 'text-[#A8A59E] hover:text-white'
+                      }`}
+                    >
+                      {tab === 'unlock' && (
+                        <motion.span
+                          layoutId="liquid-pill"
+                          transition={{
+                            type: 'spring',
+                            stiffness: 260,
+                            damping: 28,
+                            mass: 0.9,
+                          }}
+                          className={`absolute inset-0 -z-10 rounded-full border backdrop-blur-md ${
+                            isLight
+                              ? 'border-black/10 bg-white/90 shadow-[0_2px_10px_rgba(0,0,0,0.08)]'
+                              : 'border-white/25 bg-white/15 shadow-[0_2px_14px_rgba(255,77,0,0.22),inset_0_1px_1px_rgba(255,255,255,0.35)]'
+                          }`}
+                        />
+                      )}
+                      <Unlock
+                        className={`h-3.5 w-3.5 shrink-0 transition-colors duration-200 ${
+                          tab === 'unlock' ? 'text-[#FF4D00]' : 'opacity-70'
+                        }`}
+                      />
+                      View a secret
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setTab('create')}
+                      className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 py-2 text-[11px] font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-4 sm:text-xs ${
+                        tab === 'create'
+                          ? isLight
+                            ? 'text-[#141413]'
+                            : 'text-white'
+                          : isLight
+                            ? 'text-[#6E6B64] hover:text-[#141413]'
+                            : 'text-[#A8A59E] hover:text-white'
+                      }`}
+                    >
+                      {tab === 'create' && (
+                        <motion.span
+                          layoutId="liquid-pill"
+                          transition={{
+                            type: 'spring',
+                            stiffness: 260,
+                            damping: 28,
+                            mass: 0.9,
+                          }}
+                          className={`absolute inset-0 -z-10 rounded-full border backdrop-blur-md ${
+                            isLight
+                              ? 'border-black/10 bg-white/90 shadow-[0_2px_10px_rgba(0,0,0,0.08)]'
+                              : 'border-white/25 bg-white/15 shadow-[0_2px_14px_rgba(255,77,0,0.22),inset_0_1px_1px_rgba(255,255,255,0.35)]'
+                          }`}
+                        />
+                      )}
+                      <Plus
+                        className={`h-3.5 w-3.5 shrink-0 transition-colors duration-200 ${
+                          tab === 'create' ? 'text-[#FF4D00]' : 'opacity-70'
+                        }`}
+                      />
+                      Create a secret
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setTab('confessions')}
+                      className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 py-2 text-[11px] font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-4 sm:text-xs ${
+                        tab === 'confessions'
+                          ? isLight
+                            ? 'text-[#141413]'
+                            : 'text-white'
+                          : isLight
+                            ? 'text-[#6E6B64] hover:text-[#141413]'
+                            : 'text-[#A8A59E] hover:text-white'
+                      }`}
+                    >
+                      {tab === 'confessions' && (
+                        <motion.span
+                          layoutId="liquid-pill"
+                          transition={{
+                            type: 'spring',
+                            stiffness: 260,
+                            damping: 28,
+                            mass: 0.9,
+                          }}
+                          className={`absolute inset-0 -z-10 rounded-full border backdrop-blur-md ${
+                            isLight
+                              ? 'border-black/10 bg-white/90 shadow-[0_2px_10px_rgba(0,0,0,0.08)]'
+                              : 'border-white/25 bg-white/15 shadow-[0_2px_14px_rgba(255,77,0,0.22),inset_0_1px_1px_rgba(255,255,255,0.35)]'
+                          }`}
+                        />
+                      )}
+                      <MessageSquareQuote
+                        className={`h-3.5 w-3.5 shrink-0 transition-colors duration-200 ${
+                          tab === 'confessions' ? 'text-[#FF4D00]' : 'opacity-70'
+                        }`}
+                      />
+                      Confessions
+                    </button>
+                  </div>
+                </LayoutGroup>
               </div>
-            </LayoutGroup>
-          </div>
 
-          {/* Right: Warm Off-White Hardware Vault Card */}
+              {tab === 'confessions' ? (
+                <ConfessionWall
+                  token={token}
+                  user={user}
+                  isLight={isLight}
+                  onRequireLogin={() => setTab('create')}
+                />
+              ) : (
           <div className="flex flex-col space-y-5 text-[#141413] lg:min-h-[360px] lg:justify-center">
             <AnimatePresence mode="wait">
               {tab === 'unlock' && (
@@ -828,7 +910,10 @@ export default function App() {
               )}
             </AnimatePresence>
           </div>
+              )}
         </main>
+          </>
+        )}
       </div>
 
       <WorkflowModal

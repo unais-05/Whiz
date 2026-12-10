@@ -38,9 +38,12 @@ async function request<T>(
 }
 
 export type User = {
-  id: string;
+  id?: string;
+  _id?: string;
   username: string;
   email: string;
+  role?: 'user' | 'admin';
+  createdAt?: string;
 };
 
 export type AuthResponse = {
@@ -66,6 +69,50 @@ export type UnlockedSecret = {
   burnAfterReading: boolean;
   burnAfterSeconds: number;
   createdAt: string;
+};
+
+export type Confession = {
+  _id: string;
+  text: string;
+  createdAt: string;
+};
+
+export type AdminSecretItem = {
+  _id: string;
+  phrase: string;
+  lookupKey: string;
+  burnAfterReading: boolean;
+  burnAfterSeconds: number;
+  views: number;
+  createdAt: string;
+  creator?: { username: string; email: string } | null;
+};
+
+export type ReportedConfession = {
+  _id: string;
+  text: string;
+  isHidden: boolean;
+  createdAt: string;
+  reports: {
+    _id: string;
+    reason: string;
+    message: string;
+    createdAt: string;
+    reporter?: { username: string; email: string } | null;
+  }[];
+};
+
+export type AdminOverview = {
+  analytics: {
+    totalUsers: number;
+    totalSecrets: number;
+    totalConfessions: number;
+    hiddenConfessions: number;
+    openReportsCount: number;
+  };
+  users: User[];
+  secrets: AdminSecretItem[];
+  reportedConfessions: ReportedConfession[];
 };
 
 export const api = {
@@ -119,6 +166,46 @@ export const api = {
     request<{ status: string; message: string }>(
       `/secrets/${id}`,
       { method: 'DELETE' },
+      token
+    ),
+
+  getConfessions: () =>
+    request<{ status: string; results: number; data: { confessions: Confession[] } }>(
+      '/confessions'
+    ),
+
+  createConfession: (text: string) =>
+    request<{ status: string; data: { confession: Confession } }>('/confessions', {
+      method: 'POST',
+      body: JSON.stringify({ text }),
+    }),
+
+  reportConfession: (
+    token: string,
+    id: string,
+    reason: string,
+    message: string
+  ) =>
+    request<{ status: string; message: string }>(
+      `/confessions/${id}/report`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ reason, message }),
+      },
+      token
+    ),
+
+  getAdminOverview: (token: string) =>
+    request<{ status: string; data: AdminOverview }>(
+      '/admin/overview',
+      {},
+      token
+    ),
+
+  toggleHideConfession: (token: string, id: string) =>
+    request<{ status: string; data: { id: string; isHidden: boolean } }>(
+      `/admin/confessions/${id}/toggle-hide`,
+      { method: 'PATCH' },
       token
     ),
 };
