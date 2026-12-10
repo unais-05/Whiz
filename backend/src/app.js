@@ -8,10 +8,14 @@ const app = express();
 
 // Middleware 1: CORS
 // Browsers block requests between different origins (e.g. localhost:5173 -> localhost:5000)
-// unless the backend explicitly allows the frontend's origin.
+// unless the backend explicitly allows the frontend's origin (strip any trailing `/`).
+const allowedOrigin = (
+  process.env.FRONTEND_URL || 'http://localhost:5173'
+).replace(/\/+$/, '');
+
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+    origin: allowedOrigin,
   })
 );
 
