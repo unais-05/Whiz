@@ -100,6 +100,12 @@ const confessionSchema = new mongoose.Schema(
       default: 0, // Public heart/relatable reaction count
     },
 
+    likedBy: {
+      type: [String],
+      default: [], // SHA-256 hashed deviceIds so each device can like a post only once
+      select: false,
+    },
+
     reports: [reportSchema],
   },
   { timestamps: true }

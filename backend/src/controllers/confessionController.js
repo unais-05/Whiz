@@ -1,4 +1,8 @@
+const crypto = require('crypto');
 const Confession = require('../models/Confession');
+
+const hashDeviceId = (deviceId) =>
+  crypto.createHash('sha256').update(String(deviceId)).digest('hex');
 
 // ---------------------------------------------------------------------------
 // [CONFESSION WALL] DUMMY SEED DATA (22 posts -> shows 3 cycling 10-by-10 patterns!)
@@ -222,12 +226,14 @@ const reportConfession = async (req, res) => {
 
 const likeConfession = async (req, res) => {
   try {
-    const confession = await Confession.findByIdAndUpdate(
-      req.params.id,
-      { $inc: { likes: 1 } },
-      { new: true }
-    ).select('likes');
+    const rawDeviceId =
+      (typeof req.body?.deviceId === 'string' && req.body.deviceId.trim()) ||
+      req.headers['x-device-id'] ||
+      req.ip ||
+      'unknown-device';
+    const deviceHash = hashDeviceId(rawDeviceId);
 
+    const confession = await Confession.findById(req.params.id).select('+likedBy');
     if (!confession) {
       return res.status(404).json({
         status: 'fail',
@@ -235,9 +241,21 @@ const likeConfession = async (req, res) => {
       });
     }
 
+    // Prevent the same device from liking the same confession multiple times
+    if (confession.likedBy.includes(deviceHash)) {
+      return res.status(200).json({
+        status: 'success',
+        data: { likes: confession.likes, alreadyLiked: true },
+      });
+    }
+
+    confession.likedBy.push(deviceHash);
+    confession.likes += 1;
+    await confession.save();
+
     res.status(200).json({
       status: 'success',
-      data: { likes: confession.likes },
+      data: { likes: confession.likes, alreadyLiked: false },
     });
   } catch (err) {
     if (err.name === 'CastError') {

@@ -224,7 +224,10 @@ export const api = {
   likeConfession: (id: string) =>
     request<{ status: string; data: { likes: number } }>(
       `/confessions/${id}/like`,
-      { method: 'POST' }
+      {
+        method: 'POST',
+        body: JSON.stringify({ deviceId: getDeviceId() }),
+      }
     ),
 
   getAdminOverview: (token: string) =>
