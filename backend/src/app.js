@@ -15,7 +15,9 @@ const app = express();
 // We strip any trailing `/` so "https://site.app/" and "https://site.app" both match.
 const allowedOrigin = (
   process.env.FRONTEND_URL || 'http://localhost:5173'
-).replace(/\/+$/, '');
+)
+  .trim()
+  .replace(/\/+$/, '');
 
 app.use(
   cors({
