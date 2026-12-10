@@ -1,14 +1,18 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
-// Creates a signed JWT containing only the user's MongoDB `_id`.
-// Example returned string: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY3..."
+// ---------------------------------------------------------------------------
+// HELPERS
+// ---------------------------------------------------------------------------
+
+// Signs a JWT containing only the user's MongoDB `_id`.
+// Example returned token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY3..."
 const signToken = (userId) =>
   jwt.sign({ id: userId }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || '7d',
   });
 
-// Shared helper to format signup/login responses without ever leaking `user.password`
+// Formats auth responses cleanly without ever exposing `user.password`
 const sendAuthResponse = (user, statusCode, res) => {
   const token = signToken(user._id);
 
@@ -16,7 +20,9 @@ const sendAuthResponse = (user, statusCode, res) => {
   // {
   //   status: 'success',
   //   token: 'eyJhbGci...',
-  //   data: { user: { id: '6758...', username: 'unais', email: 'unais@example.com' } }
+  //   data: {
+  //     user: { id: '67582a1f...', username: 'unais', email: 'unais@example.com' }
+  //   }
   // }
   res.status(statusCode).json({
     status: 'success',
@@ -31,10 +37,15 @@ const sendAuthResponse = (user, statusCode, res) => {
   });
 };
 
+// ---------------------------------------------------------------------------
+// CONTROLLERS
+// ---------------------------------------------------------------------------
+
 // POST /api/auth/signup
 const signup = async (req, res) => {
   try {
-    // Example req.body: { username: 'unais', email: 'unais@example.com', password: 'password123' }
+    // Example req.body:
+    // { username: 'unais', email: 'unais@example.com', password: 'password123' }
     const { username, email, password } = req.body;
 
     if (!username || !email || !password) {
@@ -44,7 +55,7 @@ const signup = async (req, res) => {
       });
     }
 
-    // `User.create` triggers the `pre('save')` hook in User.js to hash `password` before saving
+    // `User.create` triggers the `pre('save')` hook in User.js to hash `password`
     const newUser = await User.create({ username, email, password });
     sendAuthResponse(newUser, 201, res);
   } catch (err) {
@@ -58,7 +69,7 @@ const signup = async (req, res) => {
       });
     }
 
-    // Mongoose schema validation error (e.g. password < 6 chars)
+    // Mongoose validation error (e.g. password < 6 chars)
     if (err.name === 'ValidationError') {
       const message = Object.values(err.errors)
         .map((e) => e.message)
@@ -76,7 +87,8 @@ const signup = async (req, res) => {
 // POST /api/auth/login
 const login = async (req, res) => {
   try {
-    // Example req.body: { email: 'unais@example.com', password: 'password123' }
+    // Example req.body:
+    // { email: 'unais@example.com', password: 'password123' }
     const { email, password } = req.body;
 
     if (!email || !password) {
@@ -86,10 +98,10 @@ const login = async (req, res) => {
       });
     }
 
-    // `.select('+password')` temporarily overrides `select: false` so we can verify the hash
+    // `.select('+password')` temporarily includes `password` (normally hidden by `select: false`)
     const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
 
-    // Call instance method `user.correctPassword(...)` defined in User.js
+    // Verify password using the instance method defined in User.js
     if (!user || !(await user.correctPassword(password))) {
       return res.status(401).json({
         status: 'fail',
@@ -106,7 +118,7 @@ const login = async (req, res) => {
   }
 };
 
-// GET /api/auth/me (protected — `req.user` was attached by `protect` middleware)
+// GET /api/auth/me (Protected -> `req.user` was attached by `protect`)
 const getMe = (req, res) => {
   res.status(200).json({
     status: 'success',

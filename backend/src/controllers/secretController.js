@@ -2,10 +2,17 @@ const crypto = require('crypto');
 const Secret = require('../models/Secret');
 const { encrypt, decrypt } = require('../utils/encryption');
 
+// ---------------------------------------------------------------------------
+// HELPERS
+// ---------------------------------------------------------------------------
+
 // Generates a random 5-character hex suffix (e.g. "a9f2c") from 3 random bytes
 const generateCode = () => crypto.randomBytes(3).toString('hex').slice(0, 5);
 
-// POST /api/secrets (Protected: requires `req.user` from `protect` middleware)
+// ---------------------------------------------------------------------------
+// 1. CREATE SECRET (Protected -> POST /api/secrets)
+// ---------------------------------------------------------------------------
+
 const createSecret = async (req, res) => {
   try {
     // Example req.body:
@@ -47,8 +54,8 @@ const createSecret = async (req, res) => {
       });
     }
 
-    const code = generateCode();                   // e.g. "a9f2c"
-    const lookupKey = `${cleanPhrase}--${code}`;   // e.g. "bluemoon--a9f2c"
+    const code = generateCode();                    // e.g. "a9f2c"
+    const lookupKey = `${cleanPhrase}--${code}`;    // e.g. "bluemoon--a9f2c"
     const encryptedMessage = encrypt(cleanMessage); // e.g. "5cee...:9f0e...:4e61..."
 
     const secret = await Secret.create({
@@ -90,7 +97,10 @@ const createSecret = async (req, res) => {
   }
 };
 
-// POST /api/secrets/unlock (Public: no login required!)
+// ---------------------------------------------------------------------------
+// 2. UNLOCK SECRET (Public -> POST /api/secrets/unlock)
+// ---------------------------------------------------------------------------
+
 const unlockSecret = async (req, res) => {
   try {
     // Example req.body: { lookupKey: 'bluemoon--a9f2c' }
@@ -113,7 +123,9 @@ const unlockSecret = async (req, res) => {
       });
     }
 
-    // Decrypt the message from MongoDB. Notice `creator` is NEVER included so it stays anonymous!
+    // Decrypt the message from MongoDB.
+    // Notice `creator` is NEVER returned so the sender stays 100% anonymous!
+    //
     // Example responseData:
     // {
     //   message: 'Meet at 9pm!',
@@ -147,9 +159,13 @@ const unlockSecret = async (req, res) => {
   }
 };
 
-// GET /api/secrets/my (Protected: lists only the logged-in user's secrets, newest first)
+// ---------------------------------------------------------------------------
+// 3. GET MY SECRETS (Protected -> GET /api/secrets/my)
+// ---------------------------------------------------------------------------
+
 const getMySecrets = async (req, res) => {
   try {
+    // Lists only the logged-in user's secrets, newest first (`.sort('-createdAt')`)
     const secrets = await Secret.find({ creator: req.user._id })
       .sort('-createdAt')
       .select('lookupKey phrase code burnAfterReading burnAfterSeconds views createdAt');
@@ -167,7 +183,10 @@ const getMySecrets = async (req, res) => {
   }
 };
 
-// DELETE /api/secrets/:id (Protected + Ownership check)
+// ---------------------------------------------------------------------------
+// 4. DELETE SECRET (Protected + Ownership Check -> DELETE /api/secrets/:id)
+// ---------------------------------------------------------------------------
+
 const deleteSecret = async (req, res) => {
   try {
     const secret = await Secret.findById(req.params.id);
@@ -195,7 +214,7 @@ const deleteSecret = async (req, res) => {
       message: 'Secret deleted',
     });
   } catch (err) {
-    // CastError happens if someone passes a malformed ID (e.g. /api/secrets/123)
+    // CastError occurs if someone passes a malformed ID (e.g. /api/secrets/123)
     if (err.name === 'CastError') {
       return res.status(400).json({
         status: 'fail',

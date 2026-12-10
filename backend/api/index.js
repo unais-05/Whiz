@@ -4,9 +4,12 @@ const connectDB = require('../src/config/db');
 
 dotenv.config();
 
-// Serverless entry point for Vercel (instead of server.js `app.listen()`).
-// On every incoming request, ensures MongoDB is connected (reusing warm connections)
-// and hands `(req, res)` directly to our Express `app`.
+// ---------------------------------------------------------------------------
+// VERCEL SERVERLESS ENTRY POINT (Alternative to server.js `app.listen()`)
+// ---------------------------------------------------------------------------
+// On every incoming request, ensures MongoDB is connected (reusing warm
+// connections) and hands `(req, res)` directly to our Express `app`.
+
 module.exports = async (req, res) => {
   await connectDB();
   return app(req, res);

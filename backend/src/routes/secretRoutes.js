@@ -8,7 +8,10 @@ const {
 } = require('../controllers/secretController');
 const { protect } = require('../middleware/authMiddleware');
 
-// Mounted at `/api/secrets` in app.js
+// ---------------------------------------------------------------------------
+// SECRET ROUTES (Mounted at `/api/secrets` in app.js)
+// ---------------------------------------------------------------------------
+
 const router = express.Router();
 
 // Rate limiter prevents brute-force guessing of `phrase--code` keys
@@ -21,7 +24,7 @@ const unlockLimiter = rateLimit({
   },
 });
 
-// Public route: anyone with phrase--code can unlock a secret
+// Public route: anyone with `phrase--code` can unlock a secret
 router.post('/unlock', unlockLimiter, unlockSecret);
 
 // Protected routes: `protect` runs before each controller

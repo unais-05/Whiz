@@ -1,9 +1,16 @@
 const mongoose = require('mongoose');
 
+// ---------------------------------------------------------------------------
+// DATABASE CONNECTION HELPER
+// ---------------------------------------------------------------------------
+
 const connectDB = async () => {
-  // mongoose.connection.readyState values:
-  // 0 = disconnected, 1 = connected, 2 = connecting, 3 = disconnecting
-  // Reusing an active connection avoids opening duplicate connections on serverless hosts
+  // `mongoose.connection.readyState` values:
+  //   0 = disconnected
+  //   1 = connected
+  //   2 = connecting
+  //   3 = disconnecting
+  // Reusing an active connection avoids opening duplicates on warm serverless calls
   if (mongoose.connection.readyState === 1) {
     return mongoose.connection;
   }
@@ -14,9 +21,10 @@ const connectDB = async () => {
     throw new Error('MONGO_URI is missing in .env');
   }
 
-  // Opens connection pool to MongoDB Atlas (or local MongoDB)
+  // Open connection pool to MongoDB Atlas (or local MongoDB)
   const conn = await mongoose.connect(uri);
   console.log(`MongoDB connected: ${conn.connection.host}`);
+
   return conn;
 };
 
