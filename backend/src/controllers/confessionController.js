@@ -226,6 +226,7 @@ const reportConfession = async (req, res) => {
 
 const likeConfession = async (req, res) => {
   try {
+    // Example req.body: { deviceId: 'uuid-from-localStorage' }
     const rawDeviceId =
       (typeof req.body?.deviceId === 'string' && req.body.deviceId.trim()) ||
       req.headers['x-device-id'] ||
@@ -233,6 +234,7 @@ const likeConfession = async (req, res) => {
       'unknown-device';
     const deviceHash = hashDeviceId(rawDeviceId);
 
+    // Explicitly `.select('+likedBy')` because `likedBy` is hidden by default (`select: false`)
     const confession = await Confession.findById(req.params.id).select('+likedBy');
     if (!confession) {
       return res.status(404).json({

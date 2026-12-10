@@ -43,6 +43,13 @@ const getAdminOverview = async (req, res) => {
       0
     );
 
+    // Example `data` returned to Admin Dashboard:
+    // {
+    //   analytics: { totalUsers: 12, totalSecrets: 8, totalConfessions: 23, hiddenConfessions: 1, openReportsCount: 2 },
+    //   users: [{ _id: '...', username: 'unais', email: '...', role: 'admin', createdAt: ... }],
+    //   secrets: [{ _id: '...', phrase: 'bluemoon', lookupKey: 'bluemoon--a9f2c', creator: { username: 'unais', email: '...' } }],
+    //   reportedConfessions: [{ _id: '...', text: '...', isHidden: false, reports: [{ reason: 'Spam', message: '...', reporter: { username: '...' } }] }]
+    // }
     res.status(200).json({
       status: 'success',
       data: {
@@ -83,6 +90,13 @@ const toggleHideConfession = async (req, res) => {
     confession.isHidden = !confession.isHidden;
     await confession.save();
 
+    // Example `data` returned to Admin Dashboard:
+    // {
+    //   analytics: { totalUsers: 12, totalSecrets: 8, totalConfessions: 23, hiddenConfessions: 1, openReportsCount: 2 },
+    //   users: [{ _id: '...', username: 'unais', email: '...', role: 'admin', createdAt: ... }],
+    //   secrets: [{ _id: '...', phrase: 'bluemoon', lookupKey: 'bluemoon--a9f2c', creator: { username: 'unais', email: '...' } }],
+    //   reportedConfessions: [{ _id: '...', text: '...', isHidden: false, reports: [{ reason: 'Spam', message: '...', reporter: { username: '...' } }] }]
+    // }
     res.status(200).json({
       status: 'success',
       data: {

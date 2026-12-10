@@ -134,7 +134,9 @@ const unlockSecret = async (req, res) => {
       'unknown-device';
     const deviceHash = hashDeviceId(String(rawDeviceId));
 
-    // Check if this device has already opened this secret before
+    // Check if this device has already opened this secret before.
+    // Example `existingTimer`:
+    // { deviceHash: '9f86d081884c...', expiresAt: 2026-12-10T10:30:30.000Z }
     const existingTimer = secret.viewerTimers.find(
       (entry) => entry.deviceHash === deviceHash
     );
@@ -158,8 +160,9 @@ const unlockSecret = async (req, res) => {
       effectiveBurnSeconds = remainingSeconds;
     }
 
-    // Decrypt the message from MongoDB.
-    // Notice `creator` is NEVER returned so the sender stays 100% anonymous!
+    // Decrypt the message from MongoDB (never return `creator`!).
+    // Example `responseData`:
+    // { message: 'Meet at 9pm!', burnAfterReading: false, burnAfterSeconds: 24, createdAt: ... }
     const responseData = {
       message: decrypt(secret.message),
       burnAfterReading: secret.burnAfterReading,
