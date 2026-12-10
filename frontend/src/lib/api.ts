@@ -20,11 +20,21 @@ async function request<T>(
     headers,
   });
 
-  const data = await res.json();
+  const rawText = await res.text();
+  let data: Record<string, unknown> & { message?: string } = {};
+
+  try {
+    data = rawText ? JSON.parse(rawText) : {};
+  } catch {
+    throw new Error(
+      `Server returned an unexpected response (${res.status}). Check VITE_API_URL.`
+    );
+  }
+
   if (!res.ok) {
     throw new Error(data.message || 'Something went wrong');
   }
-  return data;
+  return data as T;
 }
 
 export type User = {
