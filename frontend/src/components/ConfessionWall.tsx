@@ -20,6 +20,7 @@ const REPORT_REASONS = [
 ];
 
 const BRANCH_FILTERS = ['All', 'CSA', 'CSB', 'CSC', 'CU', 'EEE', 'ECA', 'ECB', 'EB', 'ME'];
+const YEAR_FILTERS = ['All', '1st Year', '2nd Year', '3rd Year', '4th Year'];
 
 // Creamy white cards with subtle border color shifts (grey -> orange -> charcoal) every 10 posts
 function getCardTheme(index: number, isLight: boolean) {
@@ -74,9 +75,10 @@ export function ConfessionWall({
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
-  // Search & branch filter
+  // Search, branch & year filter
   const [query, setQuery] = useState('');
   const [branchFilter, setBranchFilter] = useState('All');
+  const [yearFilter, setYearFilter] = useState('All');
 
   // Report modal state
   const [reportingItem, setReportingItem] = useState<Confession | null>(null);
@@ -113,12 +115,17 @@ export function ConfessionWall({
     if (branchFilter !== 'All' && item.hintBranch !== branchFilter) {
       return false;
     }
+    if (yearFilter !== 'All' && item.hintYear !== yearFilter) {
+      return false;
+    }
     if (query.trim()) {
       const q = query.trim().toLowerCase();
       return (
         item.text.toLowerCase().includes(q) ||
         (item.from || '').toLowerCase().includes(q) ||
-        (item.to || '').toLowerCase().includes(q)
+        (item.to || '').toLowerCase().includes(q) ||
+        (item.hintBranch || '').toLowerCase().includes(q) ||
+        (item.hintYear || '').toLowerCase().includes(q)
       );
     }
     return true;
@@ -204,7 +211,7 @@ export function ConfessionWall({
           />
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {BRANCH_FILTERS.map((b) => (
             <button
               key={b}
@@ -222,6 +229,29 @@ export function ConfessionWall({
             </button>
           ))}
         </div>
+      </div>
+
+      {/* Year Filter Row */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="font-mono-code mr-1 text-[10px] uppercase tracking-wider text-[#8E8B83]">
+          Year:
+        </span>
+        {YEAR_FILTERS.map((y) => (
+          <button
+            key={y}
+            type="button"
+            onClick={() => setYearFilter(y)}
+            className={`font-mono-code rounded-lg px-2.5 py-1 text-[11px] transition ${
+              yearFilter === y
+                ? 'bg-[#141413] text-white dark:bg-[#F4F2EC] dark:text-[#141413]'
+                : isLight
+                  ? 'border border-[#DFDDD4] bg-white text-[#5C5A54] hover:text-[#141413]'
+                  : 'border border-[#2D2C28] bg-[#1B1A18] text-[#A8A59E] hover:text-white'
+            }`}
+          >
+            {y}
+          </button>
+        ))}
       </div>
 
       {loading && (

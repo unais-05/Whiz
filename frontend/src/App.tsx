@@ -217,7 +217,11 @@ export default function App() {
             isLight ? 'border-[#E2DFD6]' : 'border-[#292824]'
           }`}
         >
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <button
+            type="button"
+            onClick={() => setTab('confess')}
+            className="flex items-center gap-2 text-left transition opacity-95 hover:opacity-100 sm:gap-2.5"
+          >
             <WhizLogo className="size-6 sm:size-7" />
             <span
               className={`font-display text-xl font-extrabold tracking-tight sm:text-2xl ${
@@ -226,7 +230,7 @@ export default function App() {
             >
               whiz
             </span>
-          </div>
+          </button>
 
           <div className="flex items-center gap-2 text-xs sm:gap-2.5">
             <button
