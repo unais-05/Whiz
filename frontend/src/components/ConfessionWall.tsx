@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Flag, Send, X } from 'lucide-react';
+import { Flag, Plus, X } from 'lucide-react';
 import { api, type Confession, type User } from '@/lib/api';
 
 type ConfessionWallProps = {
@@ -8,6 +8,7 @@ type ConfessionWallProps = {
   user: User | null;
   isLight: boolean;
   onRequireLogin: () => void;
+  onPostNew: () => void;
 };
 
 const REPORT_REASONS = [
@@ -47,16 +48,11 @@ export function ConfessionWall({
   user,
   isLight,
   onRequireLogin,
+  onPostNew,
 }: ConfessionWallProps) {
   const [confessions, setConfessions] = useState<Confession[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-
-  // Post confession state
-  const [text, setText] = useState('');
-  const [posting, setPosting] = useState(false);
-  const [postError, setPostError] = useState('');
-  const [postSuccess, setPostSuccess] = useState(false);
 
   // Report modal state
   const [reportingItem, setReportingItem] = useState<Confession | null>(null);
@@ -88,26 +84,6 @@ export function ConfessionWall({
       cancelled = true;
     };
   }, []);
-
-  const handlePost = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setPostError('');
-    setPostSuccess(false);
-    setPosting(true);
-    try {
-      const res = await api.createConfession(text);
-      setConfessions((prev) => [res.data.confession, ...prev]);
-      setText('');
-      setPostSuccess(true);
-      window.setTimeout(() => setPostSuccess(false), 2500);
-    } catch (err) {
-      setPostError(
-        err instanceof Error ? err.message : 'Could not post confession'
-      );
-    } finally {
-      setPosting(false);
-    }
-  };
 
   const handleOpenReport = (item: Confession) => {
     if (!token || !user) {
@@ -143,125 +119,78 @@ export function ConfessionWall({
   };
 
   return (
-    <div className="space-y-8">
-      {/* Post Anonymous Confession Box (No login required) */}
-      <section
-        className={`rounded-2xl border p-5 sm:p-6 ${
-          isLight
-            ? 'border-[#DFDDD4] bg-white shadow-[0_12px_30px_rgba(17,17,17,0.05)]'
-            : 'border-[#34322E] bg-[#F4F2EC] text-[#141413] shadow-[0_20px_50px_rgba(0,0,0,0.4)]'
-        }`}
-      >
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="font-display text-lg font-bold text-[#141413]">
-              Post a confession
-            </h2>
-            <p className="text-xs text-[#5C5A54]">
-              100% anonymous — no account needed.
-            </p>
-          </div>
-          <span className="font-mono-code text-[11px] text-[#8E8B83]">
-            {text.length}/500
-          </span>
-        </div>
-
-        <form onSubmit={handlePost} className="space-y-3">
-          <textarea
-            rows={3}
-            maxLength={500}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Get something off your chest..."
-            required
-            className="w-full resize-none rounded-xl border border-[#DDD9CE] bg-white px-3.5 py-2.5 text-base text-[#141413] outline-none transition placeholder:text-[#A8A499] focus:border-[#FF4D00] sm:text-sm"
-          />
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="text-xs">
-              {postError && <span className="text-[#FF4D00]">{postError}</span>}
-              {postSuccess && (
-                <span className="font-medium text-emerald-700">
-                  Confession posted to the wall!
-                </span>
-              )}
-            </div>
-            <button
-              type="submit"
-              disabled={posting}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#FF4D00] px-4 py-2.5 text-xs font-medium text-white transition hover:bg-[#E04400] disabled:opacity-50"
-            >
-              <Send className="h-3.5 w-3.5" />
-              {posting ? 'Posting...' : 'Post anonymously'}
-            </button>
-          </div>
-        </form>
-      </section>
-
-      {/* Scrollable Confession Wall */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h3
-            className={`font-display text-xl font-bold ${
+    <div className="space-y-6">
+      {/* Wall Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2
+            className={`font-display text-2xl font-bold sm:text-3xl ${
               isLight ? 'text-[#141413]' : 'text-[#F4F2EC]'
             }`}
           >
             Confession wall{' '}
-            <span className="font-mono-code text-xs font-normal text-[#8E8B83]">
-              ({confessions.length})
+            <span className="font-hand text-3xl font-bold text-[#FF4D00]">
+              unfiltered.
             </span>
-          </h3>
-          <span className="font-mono-code text-[11px] text-[#8E8B83]">
-            Pattern shifts every 10 posts
-          </span>
+          </h2>
+          <p className="font-mono-code text-[11px] text-[#8E8B83]">
+            {confessions.length} confessions · Pattern shifts every 10 posts
+          </p>
         </div>
 
-        {loading && (
-          <p className="py-10 text-center text-sm text-[#8E8B83]">
-            Loading confessions...
-          </p>
-        )}
+        <button
+          type="button"
+          onClick={onPostNew}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF4D00] px-4 py-2.5 text-xs font-medium text-white transition hover:bg-[#E04400]"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Post a confession
+        </button>
+      </div>
 
-        {loadError && (
-          <p className="py-6 text-center text-xs text-[#FF4D00]">{loadError}</p>
-        )}
+      {loading && (
+        <p className="py-12 text-center text-sm text-[#8E8B83]">
+          Loading confessions...
+        </p>
+      )}
 
-        {!loading && !loadError && (
-          <div className="grid gap-3.5 sm:grid-cols-2">
-            {confessions.map((item, idx) => (
-              <article
-                key={item._id}
-                className={`flex flex-col justify-between rounded-xl border p-4.5 transition ${getCardPatternClass(
-                  idx,
-                  isLight
-                )}`}
-              >
-                <p className="text-sm leading-relaxed text-[#141413]">
-                  “{item.text}”
-                </p>
+      {loadError && (
+        <p className="py-8 text-center text-xs text-[#FF4D00]">{loadError}</p>
+      )}
 
-                <div className="mt-4 flex items-center justify-between border-t border-black/[0.06] pt-2.5 text-[11px] text-[#6E6B64]">
-                  <span className="font-mono-code">
-                    #{confessions.length - idx} ·{' '}
-                    {new Date(item.createdAt).toLocaleDateString()}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenReport(item)}
-                    className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[#6E6B64] transition hover:bg-black/5 hover:text-[#FF4D00]"
-                    title={
-                      user ? 'Report this confession' : 'Sign in to report'
-                    }
-                  >
-                    <Flag className="h-3 w-3" />
-                    <span>Report</span>
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
+      {!loading && !loadError && (
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+          {confessions.map((item, idx) => (
+            <article
+              key={item._id}
+              className={`flex flex-col justify-between rounded-xl border p-4.5 transition ${getCardPatternClass(
+                idx,
+                isLight
+              )}`}
+            >
+              <p className="text-sm leading-relaxed text-[#141413]">
+                “{item.text}”
+              </p>
+
+              <div className="mt-4 flex items-center justify-between border-t border-black/[0.06] pt-2.5 text-[11px] text-[#6E6B64]">
+                <span className="font-mono-code">
+                  #{confessions.length - idx} ·{' '}
+                  {new Date(item.createdAt).toLocaleDateString()}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleOpenReport(item)}
+                  className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[#6E6B64] transition hover:bg-black/5 hover:text-[#FF4D00]"
+                  title={user ? 'Report this confession' : 'Sign in to report'}
+                >
+                  <Flag className="h-3 w-3" />
+                  <span>Report</span>
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
 
       {/* Report Modal (Login required) */}
       <AnimatePresence>

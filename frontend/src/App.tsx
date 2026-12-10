@@ -21,6 +21,7 @@ import { WorkflowModal } from '@/components/ui/workflow-modal';
 import { WhizLogo } from '@/components/ui/whiz-logo';
 import { AshSecretReveal } from '@/components/AshSecretReveal';
 import { ConfessionWall } from '@/components/ConfessionWall';
+import { PostConfessionCard } from '@/components/PostConfessionCard';
 import { AdminDashboard } from '@/components/AdminDashboard';
 import {
   api,
@@ -29,7 +30,7 @@ import {
   type User,
 } from '@/lib/api';
 
-type Tab = 'unlock' | 'create' | 'confessions' | 'admin';
+type Tab = 'unlock' | 'create' | 'confess' | 'wall' | 'admin';
 type AuthMode = 'login' | 'signup';
 type Theme = 'dark' | 'light';
 
@@ -241,6 +242,25 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2 text-xs sm:gap-2.5">
+            <button
+              type="button"
+              onClick={() => setTab(tab === 'wall' ? 'unlock' : 'wall')}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 transition sm:px-3 sm:py-1.5 ${
+                tab === 'wall'
+                  ? 'border-[#FF4D00] bg-[#FF4D00] text-white'
+                  : isLight
+                    ? 'border-[#DFDDD4] bg-white text-[#141413] hover:border-[#FF4D00]'
+                    : 'border-[#2D2C28] bg-[#1B1A18] text-[#F4F2EC] hover:border-[#FF4D00]'
+              }`}
+            >
+              <MessageSquareQuote
+                className={`h-3.5 w-3.5 ${
+                  tab === 'wall' ? 'text-white' : 'text-[#FF4D00]'
+                }`}
+              />
+              <span className="hidden sm:inline">View Confessions</span>
+            </button>
+
             {user?.role === 'admin' && (
               <button
                 type="button"
@@ -328,50 +348,52 @@ export default function App() {
           <main className="py-8">
             <AdminDashboard token={token} isLight={isLight} />
           </main>
+        ) : tab === 'wall' ? (
+          <main className="py-8">
+            <ConfessionWall
+              token={token}
+              user={user}
+              isLight={isLight}
+              onRequireLogin={() => setTab('create')}
+              onPostNew={() => setTab('confess')}
+            />
+          </main>
         ) : (
           <>
             {/* Two-column hardware/editorial workspace */}
-            <main
-              className={`grid items-center gap-7 py-6 lg:gap-16 lg:py-8 ${
-                tab === 'confessions'
-                  ? 'lg:grid-cols-1'
-                  : 'lg:my-auto lg:grid-cols-[1.05fr_1.1fr]'
-              }`}
-            >
+            <main className="grid items-center gap-7 py-6 lg:my-auto lg:grid-cols-[1.05fr_1.1fr] lg:gap-16 lg:py-8">
               {/* Left: Editorial context + tactile mode switch */}
               <div className="space-y-6 sm:space-y-8">
-                {tab !== 'confessions' && (
-                  <div className="space-y-3 sm:space-y-4">
-                    <h1
-                      className={`font-display text-4xl leading-[1.03] font-extrabold tracking-tight sm:text-5xl lg:text-[3.75rem] ${
-                        isLight ? 'text-[#141413]' : 'text-[#F4F2EC]'
+                <div className="space-y-3 sm:space-y-4">
+                  <h1
+                    className={`font-display text-4xl leading-[1.03] font-extrabold tracking-tight sm:text-5xl lg:text-[3.75rem] ${
+                      isLight ? 'text-[#141413]' : 'text-[#F4F2EC]'
+                    }`}
+                  >
+                    Whisper once.
+                    <br />
+                    <span className="font-hand text-5xl font-bold text-[#FF4D00] sm:text-6xl lg:text-[4.5rem]">
+                      Vanish completely.
+                    </span>
+                  </h1>
+                  <p
+                    className={`max-w-md text-sm leading-relaxed sm:text-[15px] ${
+                      isLight ? 'text-[#5C5A54]' : 'text-[#A8A59E]'
+                    }`}
+                  >
+                    Hide a note behind a{' '}
+                    <code
+                      className={`font-mono-code rounded px-1.5 py-0.5 text-xs ${
+                        isLight
+                          ? 'bg-[#E6E2D8] text-[#141413]'
+                          : 'bg-[#23221F] text-[#F4F2EC]'
                       }`}
                     >
-                      Whisper once.
-                      <br />
-                      <span className="font-hand text-5xl font-bold text-[#FF4D00] sm:text-6xl lg:text-[4.5rem]">
-                        Vanish completely.
-                      </span>
-                    </h1>
-                    <p
-                      className={`max-w-md text-sm leading-relaxed sm:text-[15px] ${
-                        isLight ? 'text-[#5C5A54]' : 'text-[#A8A59E]'
-                      }`}
-                    >
-                      Hide a note behind a{' '}
-                      <code
-                        className={`font-mono-code rounded px-1.5 py-0.5 text-xs ${
-                          isLight
-                            ? 'bg-[#E6E2D8] text-[#141413]'
-                            : 'bg-[#23221F] text-[#F4F2EC]'
-                        }`}
-                      >
-                        phrase--code
-                      </code>
-                      . Anyone with the key can read it before it turns to ash.
-                    </p>
-                  </div>
-                )}
+                      phrase--code
+                    </code>
+                    . Anyone with the key can read it before it turns to ash.
+                  </p>
+                </div>
 
                 {/* Liquid-glass segmented switcher */}
                 <LayoutGroup id="whiz-mode-tabs">
@@ -385,7 +407,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setTab('unlock')}
-                      className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 py-2 text-[11px] font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-4 sm:text-xs ${
+                      className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-2 text-[11px] font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-4 sm:text-xs ${
                         tab === 'unlock'
                           ? isLight
                             ? 'text-[#141413]'
@@ -422,7 +444,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setTab('create')}
-                      className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 py-2 text-[11px] font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-4 sm:text-xs ${
+                      className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-2 text-[11px] font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-4 sm:text-xs ${
                         tab === 'create'
                           ? isLight
                             ? 'text-[#141413]'
@@ -458,9 +480,9 @@ export default function App() {
 
                     <button
                       type="button"
-                      onClick={() => setTab('confessions')}
-                      className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 py-2 text-[11px] font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-4 sm:text-xs ${
-                        tab === 'confessions'
+                      onClick={() => setTab('confess')}
+                      className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-2 text-[11px] font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-4 sm:text-xs ${
+                        tab === 'confess'
                           ? isLight
                             ? 'text-[#141413]'
                             : 'text-white'
@@ -469,7 +491,7 @@ export default function App() {
                             : 'text-[#A8A59E] hover:text-white'
                       }`}
                     >
-                      {tab === 'confessions' && (
+                      {tab === 'confess' && (
                         <motion.span
                           layoutId="liquid-pill"
                           transition={{
@@ -487,25 +509,31 @@ export default function App() {
                       )}
                       <MessageSquareQuote
                         className={`h-3.5 w-3.5 shrink-0 transition-colors duration-200 ${
-                          tab === 'confessions' ? 'text-[#FF4D00]' : 'opacity-70'
+                          tab === 'confess' ? 'text-[#FF4D00]' : 'opacity-70'
                         }`}
                       />
-                      Confessions
+                      Post confession
                     </button>
                   </div>
                 </LayoutGroup>
               </div>
-
-              {tab === 'confessions' ? (
-                <ConfessionWall
-                  token={token}
-                  user={user}
-                  isLight={isLight}
-                  onRequireLogin={() => setTab('create')}
-                />
-              ) : (
           <div className="flex flex-col space-y-5 text-[#141413] lg:min-h-[360px] lg:justify-center">
             <AnimatePresence mode="wait">
+              {tab === 'confess' && (
+                <motion.div
+                  key="panel-confess"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <PostConfessionCard
+                    isLight={isLight}
+                    onViewWall={() => setTab('wall')}
+                  />
+                </motion.div>
+              )}
+
               {tab === 'unlock' && (
                 <motion.div
                   key="panel-unlock"
@@ -910,7 +938,6 @@ export default function App() {
               )}
             </AnimatePresence>
           </div>
-              )}
         </main>
           </>
         )}
