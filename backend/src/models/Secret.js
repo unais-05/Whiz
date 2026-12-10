@@ -77,6 +77,15 @@ const secretSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+
+    // Tracks each device's individual burn countdown so the same device
+    // cannot re-open a secret after its burn timer expires (works on shared Wi-Fi!)
+    viewerTimers: [
+      {
+        deviceHash: { type: String, required: true },
+        expiresAt: { type: Date, required: true },
+      },
+    ],
   },
   { timestamps: true }
 );

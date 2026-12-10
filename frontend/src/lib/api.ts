@@ -1,6 +1,19 @@
 const API_BASE =
   import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
+function getDeviceId(): string {
+  const key = 'whiz_device_id';
+  let id = localStorage.getItem(key);
+  if (!id) {
+    id =
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    localStorage.setItem(key, id);
+  }
+  return id;
+}
+
 async function request<T>(
   path: string,
   options: RequestInit = {},
@@ -158,7 +171,7 @@ export const api = {
   unlockSecret: (lookupKey: string) =>
     request<{ status: string; data: UnlockedSecret }>('/secrets/unlock', {
       method: 'POST',
-      body: JSON.stringify({ lookupKey }),
+      body: JSON.stringify({ lookupKey, deviceId: getDeviceId() }),
     }),
 
   getMySecrets: (token: string) =>

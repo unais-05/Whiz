@@ -9,6 +9,10 @@ const { encrypt, decrypt } = require('../utils/encryption');
 // Generates a random 5-character hex suffix (e.g. "a9f2c") from 3 random bytes
 const generateCode = () => crypto.randomBytes(3).toString('hex').slice(0, 5);
 
+// One-way SHA-256 hash of the visitor's deviceId so raw IDs are never stored
+const hashDeviceId = (deviceId) =>
+  crypto.createHash('sha256').update(deviceId).digest('hex');
+
 // ---------------------------------------------------------------------------
 // 1. CREATE SECRET (Protected -> POST /api/secrets)
 // ---------------------------------------------------------------------------
@@ -103,8 +107,8 @@ const createSecret = async (req, res) => {
 
 const unlockSecret = async (req, res) => {
   try {
-    // Example req.body: { lookupKey: 'bluemoon--a9f2c' }
-    const { lookupKey } = req.body;
+    // Example req.body: { lookupKey: 'bluemoon--a9f2c', deviceId: 'uuid-from-localStorage' }
+    const { lookupKey, deviceId } = req.body;
 
     if (!lookupKey || typeof lookupKey !== 'string') {
       return res.status(400).json({
@@ -123,26 +127,54 @@ const unlockSecret = async (req, res) => {
       });
     }
 
+    const rawDeviceId =
+      (typeof deviceId === 'string' && deviceId.trim()) ||
+      req.headers['x-device-id'] ||
+      req.ip ||
+      'unknown-device';
+    const deviceHash = hashDeviceId(String(rawDeviceId));
+
+    // Check if this device has already opened this secret before
+    const existingTimer = secret.viewerTimers.find(
+      (entry) => entry.deviceHash === deviceHash
+    );
+
+    let effectiveBurnSeconds = secret.burnAfterSeconds;
+
+    if (existingTimer) {
+      const remainingSeconds = Math.ceil(
+        (existingTimer.expiresAt.getTime() - Date.now()) / 1000
+      );
+
+      // Once this device's countdown hits 0, block re-opening it forever
+      if (remainingSeconds <= 0) {
+        return res.status(410).json({
+          status: 'fail',
+          message: 'This secret has already turned to ash on your device',
+        });
+      }
+
+      // If refreshed mid-countdown, only give the remaining seconds
+      effectiveBurnSeconds = remainingSeconds;
+    }
+
     // Decrypt the message from MongoDB.
     // Notice `creator` is NEVER returned so the sender stays 100% anonymous!
-    //
-    // Example responseData:
-    // {
-    //   message: 'Meet at 9pm!',
-    //   burnAfterReading: false,
-    //   burnAfterSeconds: 30,
-    //   createdAt: 2026-12-10T10:30:00.000Z
-    // }
     const responseData = {
       message: decrypt(secret.message),
       burnAfterReading: secret.burnAfterReading,
-      burnAfterSeconds: secret.burnAfterSeconds,
+      burnAfterSeconds: effectiveBurnSeconds,
       createdAt: secret.createdAt,
     };
 
     if (secret.burnAfterReading) {
-      await secret.deleteOne(); // Self-destruct immediately after 1st view
-    } else {
+      await secret.deleteOne(); // Global 1-view self-destruct
+    } else if (!existingTimer) {
+      // First time this device opens it -> start its server-side countdown
+      secret.viewerTimers.push({
+        deviceHash,
+        expiresAt: new Date(Date.now() + secret.burnAfterSeconds * 1000),
+      });
       secret.views += 1;
       await secret.save();
     }
