@@ -55,7 +55,7 @@ export function PostConfessionCard({
 
   return (
     <section
-      className={`rounded-xl border p-6 sm:p-7 ${
+      className={`rounded-xl border p-4.5 sm:p-7 ${
         isLight
           ? 'border-[#DFDDD4] bg-white shadow-[0_14px_34px_rgba(17,17,17,0.06)]'
           : 'border-[#34322E] bg-[#F4F2EC] shadow-[0_20px_50px_rgba(0,0,0,0.45)]'
@@ -132,7 +132,7 @@ export function PostConfessionCard({
             </div>
 
             {/* From & To */}
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-2.5">
               <div>
                 <label className="font-mono-code mb-1 block text-[10px] uppercase tracking-wider text-[#6E6B64]">
                   From
@@ -156,25 +156,25 @@ export function PostConfessionCard({
                   maxLength={60}
                   value={to}
                   onChange={(e) => setTo(e.target.value)}
-                  placeholder="Someone (optional)"
+                  placeholder="Optional"
                   className="w-full rounded-xl border border-[#DDD9CE] bg-white px-3 py-2 text-base text-[#141413] outline-none transition placeholder:text-[#A8A499] focus:border-[#FF4D00] sm:text-sm"
                 />
               </div>
             </div>
 
             {/* Optional Hints */}
-            <div className="space-y-2 rounded-xl border border-[#E2DFD6] bg-white/75 p-3">
+            <div className="space-y-2 rounded-xl border border-[#E2DFD6] bg-white/75 p-2.5 sm:p-3">
               <p className="text-xs font-bold text-[#141413]">
                 Any hints about you?
               </p>
 
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                 <select
                   value={hintBranch}
                   onChange={(e) => setHintBranch(e.target.value)}
-                  className="w-full rounded-lg border border-[#DDD9CE] bg-white px-2.5 py-2 text-base text-[#141413] outline-none focus:border-[#FF4D00] sm:text-xs"
+                  className="w-full rounded-lg border border-[#DDD9CE] bg-white px-2 py-2 text-xs text-[#141413] outline-none focus:border-[#FF4D00]"
                 >
-                  <option value="">Select Branch</option>
+                  <option value="">Branch</option>
                   {BRANCHES.map((b) => (
                     <option key={b} value={b}>
                       {b}
@@ -185,9 +185,9 @@ export function PostConfessionCard({
                 <select
                   value={hintYear}
                   onChange={(e) => setHintYear(e.target.value)}
-                  className="w-full rounded-lg border border-[#DDD9CE] bg-white px-2.5 py-2 text-base text-[#141413] outline-none focus:border-[#FF4D00] sm:text-xs"
+                  className="w-full rounded-lg border border-[#DDD9CE] bg-white px-2 py-2 text-xs text-[#141413] outline-none focus:border-[#FF4D00]"
                 >
-                  <option value="">Select Year</option>
+                  <option value="">Year</option>
                   {YEARS.map((y) => (
                     <option key={y} value={y}>
                       {y}
@@ -198,9 +198,9 @@ export function PostConfessionCard({
                 <select
                   value={hintGender}
                   onChange={(e) => setHintGender(e.target.value)}
-                  className="w-full rounded-lg border border-[#DDD9CE] bg-white px-2.5 py-2 text-base text-[#141413] outline-none focus:border-[#FF4D00] sm:text-xs"
+                  className="w-full rounded-lg border border-[#DDD9CE] bg-white px-2 py-2 text-xs text-[#141413] outline-none focus:border-[#FF4D00]"
                 >
-                  <option value="">Select Gender</option>
+                  <option value="">Gender</option>
                   {GENDERS.map((g) => (
                     <option key={g} value={g}>
                       {g}

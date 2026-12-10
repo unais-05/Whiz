@@ -232,7 +232,7 @@ export default function App() {
             </span>
           </button>
 
-          <div className="flex items-center gap-2 text-xs sm:gap-2.5">
+          <div className="flex items-center gap-1.5 text-xs sm:gap-2.5">
             <button
               type="button"
               onClick={() => setTab(tab === 'wall' ? 'unlock' : 'wall')}
@@ -488,7 +488,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setTab('confess')}
-                      className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-2 text-[11px] font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-4 sm:text-xs ${
+                      className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-2 text-xs font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-4 ${
                         tab === 'confess'
                           ? isLight
                             ? 'text-[#141413]'
@@ -519,13 +519,14 @@ export default function App() {
                           tab === 'confess' ? 'text-[#FF4D00]' : 'opacity-70'
                         }`}
                       />
-                      Post confession
+                      <span className="sm:hidden">Confess</span>
+                      <span className="hidden sm:inline">Post confession</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setTab('unlock')}
-                      className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-2 text-[11px] font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-4 sm:text-xs ${
+                      className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-2 text-xs font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-4 ${
                         tab === 'unlock'
                           ? isLight
                             ? 'text-[#141413]'
@@ -556,13 +557,14 @@ export default function App() {
                           tab === 'unlock' ? 'text-[#FF4D00]' : 'opacity-70'
                         }`}
                       />
-                      View a secret
+                      <span className="sm:hidden">View</span>
+                      <span className="hidden sm:inline">View a secret</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setTab('create')}
-                      className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-2 text-[11px] font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-4 sm:text-xs ${
+                      className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-2 text-xs font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-4 ${
                         tab === 'create'
                           ? isLight
                             ? 'text-[#141413]'
@@ -593,7 +595,8 @@ export default function App() {
                           tab === 'create' ? 'text-[#FF4D00]' : 'opacity-70'
                         }`}
                       />
-                      Create a secret
+                      <span className="sm:hidden">Create</span>
+                      <span className="hidden sm:inline">Create a secret</span>
                     </button>
                   </div>
                 </LayoutGroup>

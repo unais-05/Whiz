@@ -264,13 +264,13 @@ export function ConfessionWall({
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
           {BRANCH_FILTERS.map((b) => (
             <button
               key={b}
               type="button"
               onClick={() => setBranchFilter(b)}
-              className={`font-mono-code rounded-lg px-2.5 py-1 text-[11px] transition ${
+              className={`font-mono-code shrink-0 rounded-lg px-2.5 py-1 text-[11px] transition ${
                 branchFilter === b
                   ? 'bg-[#FF4D00] text-white'
                   : isLight
@@ -285,8 +285,8 @@ export function ConfessionWall({
       </div>
 
       {/* Year Filter Row */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="font-mono-code mr-1 text-[10px] uppercase tracking-wider text-[#8E8B83]">
+      <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+        <span className="font-mono-code mr-1 shrink-0 text-[10px] uppercase tracking-wider text-[#8E8B83]">
           Year:
         </span>
         {YEAR_FILTERS.map((y) => (
@@ -294,7 +294,7 @@ export function ConfessionWall({
             key={y}
             type="button"
             onClick={() => setYearFilter(y)}
-            className={`font-mono-code rounded-lg px-2.5 py-1 text-[11px] transition ${
+            className={`font-mono-code shrink-0 rounded-lg px-2.5 py-1 text-[11px] transition ${
               yearFilter === y
                 ? 'bg-[#141413] text-white dark:bg-[#F4F2EC] dark:text-[#141413]'
                 : isLight
