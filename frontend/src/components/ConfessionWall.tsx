@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Flag, Plus, X } from 'lucide-react';
+import { Flag, Plus, Search, X } from 'lucide-react';
 import { api, type Confession, type User } from '@/lib/api';
 
 type ConfessionWallProps = {
@@ -19,28 +19,52 @@ const REPORT_REASONS = [
   'Other',
 ];
 
-// Cycles through 3 distinct card background patterns every 10 confessions
-function getCardPatternClass(index: number, isLight: boolean): string {
+const BRANCH_FILTERS = ['All', 'CSA', 'CSB', 'CSC', 'CU', 'EEE', 'ECA', 'ECB', 'EB', 'ME'];
+
+// Cycles through 3 rich, distinct card styles every 10 confessions
+function getCardTheme(index: number, isLight: boolean) {
   const bucket = Math.floor(index / 10) % 3;
 
   if (bucket === 0) {
-    // Batch 1 (1-10): Clean solid paper card
-    return isLight
-      ? 'border-[#DFDDD4] bg-white shadow-[0_6px_20px_rgba(17,17,17,0.04)]'
-      : 'border-[#34322E] bg-[#F4F2EC] text-[#141413]';
+    // Batch 1 (1-10): Warm paper card with Signal Orange left edge
+    return {
+      card: isLight
+        ? 'border-[#DFDDD4] border-l-4 border-l-[#FF4D00] bg-white shadow-[0_6px_20px_rgba(17,17,17,0.05)] text-[#141413]'
+        : 'border-[#34322E] border-l-4 border-l-[#FF4D00] bg-[#F4F2EC] text-[#141413]',
+      from: 'text-[#141413]',
+      to: 'text-[#FF4D00]',
+      quote: 'text-[#141413]',
+      hint: 'bg-[#E8E4DA] text-[#3F3D38]',
+      meta: 'border-black/[0.08] text-[#6E6B64]',
+      reportBtn: 'text-[#6E6B64] hover:bg-black/5 hover:text-[#FF4D00]',
+    };
   }
 
   if (bucket === 1) {
-    // Batch 2 (11-20): Subtle diagonal stripe pattern
-    return isLight
-      ? 'border-[#D5D1C5] bg-[#FAF8F2] bg-[repeating-linear-gradient(-45deg,transparent,transparent_12px,rgba(20,20,19,0.03)_12px,rgba(20,20,19,0.03)_13px)]'
-      : 'border-[#3A3833] bg-[#EAE6DC] text-[#141413] bg-[repeating-linear-gradient(-45deg,transparent,transparent_12px,rgba(20,20,19,0.045)_12px,rgba(20,20,19,0.045)_13px)]';
+    // Batch 2 (11-20): Bold Matte Charcoal card with subtle diagonal lines
+    return {
+      card:
+        'border-[#383631] bg-[#1D1C19] text-[#F4F2EC] bg-[repeating-linear-gradient(-45deg,transparent,transparent_12px,rgba(255,255,255,0.025)_12px,rgba(255,255,255,0.025)_13px)] shadow-[0_10px_28px_rgba(0,0,0,0.22)]',
+      from: 'text-[#F4F2EC]',
+      to: 'text-[#FF6B2B]',
+      quote: 'text-[#EAE7DF]',
+      hint: 'bg-[#2C2A25] text-[#D8D4C8]',
+      meta: 'border-white/[0.08] text-[#8E8B83]',
+      reportBtn: 'text-[#8E8B83] hover:bg-white/10 hover:text-[#FF6B2B]',
+    };
   }
 
-  // Batch 3 (21-30): Subtle dot-matrix pattern with warm Signal Orange tint
-  return isLight
-    ? 'border-[#F0C8B8] bg-[#FFF8F5] bg-[radial-gradient(rgba(255,77,0,0.14)_1px,transparent_1px)] [background-size:14px_14px]'
-    : 'border-[#FF4D00]/35 bg-[#FBF2EE] text-[#141413] bg-[radial-gradient(rgba(255,77,0,0.16)_1px,transparent_1px)] [background-size:14px_14px]';
+  // Batch 3 (21-30): Vibrant Signal Orange card with dot texture
+  return {
+    card:
+      'border-[#E04400] bg-[#FF4D00] text-white bg-[radial-gradient(rgba(255,255,255,0.16)_1px,transparent_1px)] [background-size:14px_14px] shadow-[0_10px_28px_rgba(255,77,0,0.25)]',
+    from: 'text-white',
+    to: 'text-[#141413] bg-white/90 px-1.5 py-0.5 rounded',
+    quote: 'text-white',
+    hint: 'bg-black/20 text-white',
+    meta: 'border-white/20 text-white/80',
+    reportBtn: 'text-white/85 hover:bg-black/15 hover:text-white',
+  };
 }
 
 export function ConfessionWall({
@@ -53,6 +77,10 @@ export function ConfessionWall({
   const [confessions, setConfessions] = useState<Confession[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+
+  // Search & branch filter
+  const [query, setQuery] = useState('');
+  const [branchFilter, setBranchFilter] = useState('All');
 
   // Report modal state
   const [reportingItem, setReportingItem] = useState<Confession | null>(null);
@@ -84,6 +112,21 @@ export function ConfessionWall({
       cancelled = true;
     };
   }, []);
+
+  const filtered = confessions.filter((item) => {
+    if (branchFilter !== 'All' && item.hintBranch !== branchFilter) {
+      return false;
+    }
+    if (query.trim()) {
+      const q = query.trim().toLowerCase();
+      return (
+        item.text.toLowerCase().includes(q) ||
+        (item.from || '').toLowerCase().includes(q) ||
+        (item.to || '').toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
 
   const handleOpenReport = (item: Confession) => {
     if (!token || !user) {
@@ -134,7 +177,7 @@ export function ConfessionWall({
             </span>
           </h2>
           <p className="font-mono-code text-[11px] text-[#8E8B83]">
-            {confessions.length} confessions · Pattern shifts every 10 posts
+            {filtered.length} confessions · Card style shifts every 10 posts
           </p>
         </div>
 
@@ -148,6 +191,43 @@ export function ConfessionWall({
         </button>
       </div>
 
+      {/* Search + Branch Filter Bar */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full sm:max-w-xs">
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#8E8B83]" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search confessions..."
+            className={`w-full rounded-xl border py-2 pr-3 pl-9 text-base outline-none transition sm:text-xs ${
+              isLight
+                ? 'border-[#DFDDD4] bg-white text-[#141413] placeholder:text-[#A8A499] focus:border-[#FF4D00]'
+                : 'border-[#2D2C28] bg-[#1B1A18] text-[#F4F2EC] placeholder:text-[#78756E] focus:border-[#FF4D00]'
+            }`}
+          />
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {BRANCH_FILTERS.map((b) => (
+            <button
+              key={b}
+              type="button"
+              onClick={() => setBranchFilter(b)}
+              className={`font-mono-code rounded-lg px-2.5 py-1 text-[11px] transition ${
+                branchFilter === b
+                  ? 'bg-[#FF4D00] text-white'
+                  : isLight
+                    ? 'border border-[#DFDDD4] bg-white text-[#5C5A54] hover:text-[#141413]'
+                    : 'border border-[#2D2C28] bg-[#1B1A18] text-[#A8A59E] hover:text-white'
+              }`}
+            >
+              {b}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {loading && (
         <p className="py-12 text-center text-sm text-[#8E8B83]">
           Loading confessions...
@@ -158,9 +238,16 @@ export function ConfessionWall({
         <p className="py-8 text-center text-xs text-[#FF4D00]">{loadError}</p>
       )}
 
-      {!loading && !loadError && (
-        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-          {confessions.map((item, idx) => {
+      {!loading && !loadError && filtered.length === 0 && (
+        <p className="py-10 text-center text-xs text-[#8E8B83]">
+          No confessions match that filter yet.
+        </p>
+      )}
+
+      {!loading && !loadError && filtered.length > 0 && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((item, idx) => {
+            const theme = getCardTheme(idx, isLight);
             const hints = [
               item.hintBranch,
               item.hintYear,
@@ -168,54 +255,62 @@ export function ConfessionWall({
             ].filter(Boolean);
 
             return (
-              <article
+              <motion.article
                 key={item._id}
-                className={`flex flex-col justify-between rounded-xl border p-4.5 transition ${getCardPatternClass(
-                  idx,
-                  isLight
-                )}`}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.25,
+                  delay: Math.min(idx * 0.02, 0.3),
+                }}
+                className={`flex flex-col justify-between rounded-xl border p-5 transition ${theme.card}`}
               >
-                <div className="space-y-2.5">
-                  {/* From / To header */}
-                  <div className="font-mono-code flex flex-wrap items-center gap-1.5 text-[11px] text-[#6E6B64]">
-                    <span className="font-semibold text-[#141413]">
+                <div className="space-y-3">
+                  <div className="font-mono-code flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span className={`font-semibold ${theme.from}`}>
                       From: {item.from || 'Anonymous'}
                     </span>
                     {item.to && (
-                      <span>
-                        → <span className="font-medium text-[#FF4D00]">To: {item.to}</span>
+                      <span className="opacity-85">
+                        →{' '}
+                        <span className={`font-semibold ${theme.to}`}>
+                          To: {item.to}
+                        </span>
                       </span>
                     )}
                   </div>
 
-                  <p className="text-sm leading-relaxed text-[#141413]">
+                  <p className={`text-sm leading-relaxed ${theme.quote}`}>
                     “{item.text}”
                   </p>
 
-                  {/* Show hints ONLY if at least one was selected */}
                   {hints.length > 0 && (
-                    <p className="font-mono-code text-[11px] font-medium text-[#5C5A54]">
-                      Hint: {hints.join(' · ')}
-                    </p>
+                    <span
+                      className={`font-mono-code inline-block rounded-md px-2 py-0.5 text-[10px] font-medium ${theme.hint}`}
+                    >
+                      {hints.join(' · ')}
+                    </span>
                   )}
                 </div>
 
-                <div className="mt-4 flex items-center justify-between border-t border-black/[0.06] pt-2.5 text-[11px] text-[#6E6B64]">
+                <div
+                  className={`mt-4 flex items-center justify-between border-t pt-2.5 text-[11px] ${theme.meta}`}
+                >
                   <span className="font-mono-code">
-                    #{confessions.length - idx} ·{' '}
+                    #{filtered.length - idx} ·{' '}
                     {new Date(item.createdAt).toLocaleDateString()}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleOpenReport(item)}
-                    className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[#6E6B64] transition hover:bg-black/5 hover:text-[#FF4D00]"
+                    className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 transition ${theme.reportBtn}`}
                     title={user ? 'Report this confession' : 'Sign in to report'}
                   >
                     <Flag className="h-3 w-3" />
                     <span>Report</span>
                   </button>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>

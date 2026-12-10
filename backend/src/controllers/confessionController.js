@@ -5,45 +5,52 @@ const Confession = require('../models/Confession');
 // ---------------------------------------------------------------------------
 
 const DUMMY_CONFESSIONS = [
-  'I still check my old best friend’s Spotify playlists just to see what kind of week they’re having.',
-  'I pretended I didn’t see my neighbor at the grocery store so I wouldn’t have to make small talk.',
-  'My whole team thinks I’m a productivity genius, but I mostly just rename variables cleanly and drink iced coffee.',
-  'I’ve kept a ticket stub in my wallet for four years because I can’t bring myself to throw that memory away.',
-  'Sometimes I sit in my parked car for 15 minutes after getting home just to enjoy complete silence.',
-  'I told everyone I was “busy with a deadline” last Friday when I was actually rewatching comfort cartoons in pajamas.',
-  'I accidentally liked a photo from 2019 while stalking someone’s profile and immediately deactivated my account for two days.',
-  'I still rehearse imaginary arguments in the shower that I’ll never actually have.',
-  'I secretly buy the fancy bakery croissants on Mondays and eat them before anyone wakes up.',
-  'I learned 80% of a Node.js course, panicked for 5 months, and still came back to build a real app anyway.',
-  'I keep two different playlists: one for when people are in my car, and one for driving alone at midnight.',
-  'I gave my friend terrible relationship advice two years ago and they’re somehow happily engaged now.',
-  'Whenever a waiter says "enjoy your meal," I still accidentally say "you too" at least once a month.',
-  'I write long honest replies in my notes app and then delete them instead of sending.',
-  'I’ve had the same browser tab open for three months promising myself I’ll read it this weekend.',
-  'I told my boss I understood the spreadsheet, then spent two hours Googling what VLOOKUP actually does.',
-  'I leave one piece of chocolate in the box so I can tell myself I didn’t finish the whole thing.',
-  'I still look back at the city lights whenever a flight takes off, pretending I’m in a movie.',
-  'I bought running shoes in January and they’ve exclusively been used to take out the trash.',
-  'I secretly root for the villain in half the shows I watch because they’re better organized.',
-  'I’ve been using the same "temporary" password for my Wi-Fi since 2021.',
-  'I wrote a secret note on Whiz just to see my own words turn to ash in 30 seconds.',
+  { text: 'I still check my old best friend’s Spotify playlists just to see what kind of week they’re having.', from: 'Anonymous', to: 'You know who', hintBranch: 'CSA', hintYear: '2nd Year', hintGender: 'Male' },
+  { text: 'I pretended I didn’t see my neighbor at the grocery store so I wouldn’t have to make small talk.', from: 'Anonymous', to: '', hintBranch: '', hintYear: '', hintGender: '' },
+  { text: 'My whole team thinks I’m a productivity genius, but I mostly just rename variables cleanly and drink iced coffee.', from: 'Sleepy Dev', to: 'CS Lab', hintBranch: 'CSB', hintYear: '3rd Year', hintGender: '' },
+  { text: 'I’ve kept a ticket stub in my wallet for four years because I can’t bring myself to throw that memory away.', from: 'Anonymous', to: 'Last row', hintBranch: 'ECA', hintYear: '4th Year', hintGender: 'Female' },
+  { text: 'Sometimes I sit in my parked car for 15 minutes after getting home just to enjoy complete silence.', from: 'Anonymous', to: '', hintBranch: '', hintYear: '', hintGender: '' },
+  { text: 'I told everyone I was “busy with a deadline” last Friday when I was actually rewatching comfort cartoons in pajamas.', from: 'Anonymous', to: 'My group', hintBranch: 'ME', hintYear: '2nd Year', hintGender: 'Male' },
+  { text: 'I accidentally liked a photo from 2019 while stalking someone’s profile and immediately deactivated my account for two days.', from: 'Anonymous', to: '', hintBranch: 'CSC', hintYear: '1st Year', hintGender: 'Female' },
+  { text: 'I still rehearse imaginary arguments in the shower that I’ll never actually have.', from: 'Anonymous', to: '', hintBranch: '', hintYear: '', hintGender: '' },
+  { text: 'I secretly buy the fancy bakery croissants on Mondays and eat them before anyone wakes up.', from: 'Anonymous', to: 'Roommate', hintBranch: 'EEE', hintYear: '3rd Year', hintGender: '' },
+  { text: 'I learned 80% of a Node.js course, panicked for 5 months, and still came back to build a real app anyway.', from: 'Anonymous', to: 'Everyone', hintBranch: 'CSA', hintYear: '4th Year', hintGender: 'Male' },
+  { text: 'I keep two different playlists: one for when people are in my car, and one for driving alone at midnight.', from: 'Anonymous', to: '', hintBranch: '', hintYear: '', hintGender: '' },
+  { text: 'I gave my friend terrible relationship advice two years ago and they’re somehow happily engaged now.', from: 'Anonymous', to: '', hintBranch: 'CU', hintYear: '4th Year', hintGender: 'Female' },
+  { text: 'Whenever a waiter says "enjoy your meal," I still accidentally say "you too" at least once a month.', from: 'Anonymous', to: '', hintBranch: '', hintYear: '', hintGender: '' },
+  { text: 'I write long honest replies in my notes app and then delete them instead of sending.', from: 'Anonymous', to: 'Library 2nd floor', hintBranch: 'ECB', hintYear: '2nd Year', hintGender: '' },
+  { text: 'I’ve had the same browser tab open for three months promising myself I’ll read it this weekend.', from: 'Anonymous', to: '', hintBranch: '', hintYear: '', hintGender: '' },
+  { text: 'I told my boss I understood the spreadsheet, then spent two hours Googling what VLOOKUP actually does.', from: 'Anonymous', to: '', hintBranch: 'EB', hintYear: '3rd Year', hintGender: 'Male' },
+  { text: 'I leave one piece of chocolate in the box so I can tell myself I didn’t finish the whole thing.', from: 'Anonymous', to: '', hintBranch: '', hintYear: '', hintGender: '' },
+  { text: 'I still look back at the city lights whenever a flight takes off, pretending I’m in a movie.', from: 'Anonymous', to: '', hintBranch: 'CSA', hintYear: '1st Year', hintGender: 'Female' },
+  { text: 'I bought running shoes in January and they’ve exclusively been used to take out the trash.', from: 'Anonymous', to: '', hintBranch: '', hintYear: '', hintGender: '' },
+  { text: 'I secretly root for the villain in half the shows I watch because they’re better organized.', from: 'Anonymous', to: '', hintBranch: 'CSB', hintYear: '2nd Year', hintGender: '' },
+  { text: 'I’ve been using the same "temporary" password for my Wi-Fi since 2021.', from: 'Anonymous', to: '', hintBranch: '', hintYear: '', hintGender: '' },
+  { text: 'I wrote a secret note on Whiz just to see my own words turn to ash in 30 seconds.', from: 'Anonymous', to: 'Whiz', hintBranch: 'CSC', hintYear: '4th Year', hintGender: '' },
 ];
 
-// Seeds initial dummy confessions once if the collection is completely empty
+// Seeds initial dummy confessions once if the collection has fewer than 5 confessions
 const seedDummyConfessionsIfEmpty = async () => {
   const count = await Confession.countDocuments();
-  if (count > 0) return;
+  if (count >= 5) return;
+
+  const existing = await Confession.find().select('text');
+  const existingTexts = new Set(existing.map((c) => c.text));
 
   const now = Date.now();
-  const docs = DUMMY_CONFESSIONS.map((text, idx) => ({
-    text,
-    isHidden: false,
-    // Stagger timestamps by 5 minutes each so ordering is clean
-    createdAt: new Date(now - idx * 5 * 60 * 1000),
-    updatedAt: new Date(now - idx * 5 * 60 * 1000),
-  }));
+  const docs = DUMMY_CONFESSIONS.filter((d) => !existingTexts.has(d.text)).map(
+    (item, idx) => ({
+      ...item,
+      isHidden: false,
+      // Stagger timestamps by 5 minutes each so ordering is clean
+      createdAt: new Date(now - (idx + 1) * 5 * 60 * 1000),
+      updatedAt: new Date(now - (idx + 1) * 5 * 60 * 1000),
+    })
+  );
 
-  await Confession.insertMany(docs);
+  if (docs.length > 0) {
+    await Confession.insertMany(docs);
+  }
 };
 
 // ---------------------------------------------------------------------------
