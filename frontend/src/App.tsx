@@ -344,7 +344,7 @@ export default function App() {
             />
           </main>
         ) : tab === 'wall' ? (
-          <main className="py-8">
+          <main className="py-6 pb-20 sm:py-8">
             <ConfessionWall
               token={token}
               user={user}

@@ -264,7 +264,7 @@ export function ConfessionWall({
           />
         </div>
 
-        <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+        <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible sm:pb-0">
           {BRANCH_FILTERS.map((b) => (
             <button
               key={b}
@@ -285,7 +285,7 @@ export function ConfessionWall({
       </div>
 
       {/* Year Filter Row */}
-      <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+      <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible sm:pb-0">
         <span className="font-mono-code mr-1 shrink-0 text-[10px] uppercase tracking-wider text-[#8E8B83]">
           Year:
         </span>
