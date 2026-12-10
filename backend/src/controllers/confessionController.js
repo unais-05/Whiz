@@ -65,7 +65,7 @@ const getConfessions = async (req, res) => {
     // Explicitly select fields so `reports` is NEVER leaked to the public!
     const confessions = await Confession.find({ isHidden: false })
       .sort('-createdAt')
-      .select('from to hintBranch hintYear hintGender text createdAt');
+      .select('from to hintBranch hintYear hintGender text likes createdAt');
 
     res.status(200).json({
       status: 'success',
@@ -134,6 +134,7 @@ const createConfession = async (req, res) => {
           hintYear: confession.hintYear,
           hintGender: confession.hintGender,
           text: confession.text,
+          likes: confession.likes,
           createdAt: confession.createdAt,
         },
       },
@@ -215,4 +216,47 @@ const reportConfession = async (req, res) => {
   }
 };
 
-module.exports = { getConfessions, createConfession, reportConfession };
+// ---------------------------------------------------------------------------
+// 4. LIKE / REACT TO CONFESSION (Public -> POST /api/confessions/:id/like)
+// ---------------------------------------------------------------------------
+
+const likeConfession = async (req, res) => {
+  try {
+    const confession = await Confession.findByIdAndUpdate(
+      req.params.id,
+      { $inc: { likes: 1 } },
+      { new: true }
+    ).select('likes');
+
+    if (!confession) {
+      return res.status(404).json({
+        status: 'fail',
+        message: 'Confession not found',
+      });
+    }
+
+    res.status(200).json({
+      status: 'success',
+      data: { likes: confession.likes },
+    });
+  } catch (err) {
+    if (err.name === 'CastError') {
+      return res.status(400).json({
+        status: 'fail',
+        message: 'Invalid confession ID',
+      });
+    }
+
+    res.status(500).json({
+      status: 'error',
+      message: 'Could not update reaction',
+    });
+  }
+};
+
+module.exports = {
+  getConfessions,
+  createConfession,
+  reportConfession,
+  likeConfession,
+};

@@ -4,6 +4,7 @@ const {
   getConfessions,
   createConfession,
   reportConfession,
+  likeConfession,
 } = require('../controllers/confessionController');
 const { protect } = require('../middleware/authMiddleware');
 
@@ -26,6 +27,7 @@ const postLimiter = rateLimit({
 // Public routes (no login needed)
 router.get('/', getConfessions);
 router.post('/', postLimiter, createConfession);
+router.post('/:id/like', likeConfession);
 
 // Protected route (login required to report a confession)
 router.post('/:id/report', protect, reportConfession);

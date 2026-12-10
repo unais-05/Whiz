@@ -95,6 +95,11 @@ const confessionSchema = new mongoose.Schema(
       default: false, // Admin can toggle this to hide a confession from the public wall
     },
 
+    likes: {
+      type: Number,
+      default: 0, // Public heart/relatable reaction count
+    },
+
     reports: [reportSchema],
   },
   { timestamps: true }

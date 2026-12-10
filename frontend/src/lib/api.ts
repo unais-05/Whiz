@@ -79,6 +79,7 @@ export type Confession = {
   hintYear?: string;
   hintGender?: string;
   text: string;
+  likes?: number;
   createdAt: string;
 };
 
@@ -205,6 +206,12 @@ export const api = {
         body: JSON.stringify({ reason, message }),
       },
       token
+    ),
+
+  likeConfession: (id: string) =>
+    request<{ status: string; data: { likes: number } }>(
+      `/confessions/${id}/like`,
+      { method: 'POST' }
     ),
 
   getAdminOverview: (token: string) =>

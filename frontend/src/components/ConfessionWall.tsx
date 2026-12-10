@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Flag, Plus, Search, X } from 'lucide-react';
+import { ArrowLeft, Flag, Heart, Plus, RotateCcw, Search, X } from 'lucide-react';
 import { api, type Confession, type User } from '@/lib/api';
 
 type ConfessionWallProps = {
@@ -9,6 +9,7 @@ type ConfessionWallProps = {
   isLight: boolean;
   onRequireLogin: () => void;
   onPostNew: () => void;
+  onBack: () => void;
 };
 
 const REPORT_REASONS = [
@@ -70,10 +71,21 @@ export function ConfessionWall({
   isLight,
   onRequireLogin,
   onPostNew,
+  onBack,
 }: ConfessionWallProps) {
   const [confessions, setConfessions] = useState<Confession[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+
+  // Liked confessions tracked in localStorage
+  const [likedIds, setLikedIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('whiz_liked_confessions');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
 
   // Search, branch & year filter
   const [query, setQuery] = useState('');
@@ -131,6 +143,33 @@ export function ConfessionWall({
     return true;
   });
 
+  const handleLike = async (id: string) => {
+    if (likedIds.includes(id)) return;
+    const nextLiked = [...likedIds, id];
+    setLikedIds(nextLiked);
+    localStorage.setItem('whiz_liked_confessions', JSON.stringify(nextLiked));
+
+    // Optimistic update
+    setConfessions((prev) =>
+      prev.map((c) => (c._id === id ? { ...c, likes: (c.likes || 0) + 1 } : c))
+    );
+
+    try {
+      const res = await api.likeConfession(id);
+      setConfessions((prev) =>
+        prev.map((c) => (c._id === id ? { ...c, likes: res.data.likes } : c))
+      );
+    } catch {
+      // Keep optimistic count or ignore transient errors
+    }
+  };
+
+  const resetFilters = () => {
+    setQuery('');
+    setBranchFilter('All');
+    setYearFilter('All');
+  };
+
   const handleOpenReport = (item: Confession) => {
     if (!token || !user) {
       onRequireLogin();
@@ -184,14 +223,28 @@ export function ConfessionWall({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onPostNew}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF4D00] px-4 py-2.5 text-xs font-medium text-white transition hover:bg-[#E04400]"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          Post a confession
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onBack}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-medium transition ${
+              isLight
+                ? 'border-[#DFDDD4] bg-white text-[#5C5A54] hover:text-[#141413]'
+                : 'border-[#2D2C28] bg-[#1B1A18] text-[#C6C3BA] hover:text-white'
+            }`}
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back
+          </button>
+          <button
+            type="button"
+            onClick={onPostNew}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF4D00] px-4 py-2.5 text-xs font-medium text-white transition hover:bg-[#E04400]"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Post a confession
+          </button>
+        </div>
       </div>
 
       {/* Search + Branch Filter Bar */}
@@ -265,9 +318,25 @@ export function ConfessionWall({
       )}
 
       {!loading && !loadError && filtered.length === 0 && (
-        <p className="py-10 text-center text-xs text-[#8E8B83]">
-          No confessions match that filter yet.
-        </p>
+        <div className="space-y-3 py-12 text-center">
+          <p className="text-xs text-[#8E8B83]">
+            No confessions match that filter yet.
+          </p>
+          {(query || branchFilter !== 'All' || yearFilter !== 'All') && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                isLight
+                  ? 'border-[#DFDDD4] bg-white text-[#141413] hover:bg-[#FAF8F4]'
+                  : 'border-[#2D2C28] bg-[#1B1A18] text-[#F4F2EC] hover:border-[#FF4D00]'
+              }`}
+            >
+              <RotateCcw className="h-3 w-3" />
+              Reset filters
+            </button>
+          )}
+        </div>
       )}
 
       {!loading && !loadError && filtered.length > 0 && (
@@ -326,15 +395,34 @@ export function ConfessionWall({
                     #{filtered.length - idx} ·{' '}
                     {new Date(item.createdAt).toLocaleDateString()}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenReport(item)}
-                    className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 transition ${theme.reportBtn}`}
-                    title={user ? 'Report this confession' : 'Sign in to report'}
-                  >
-                    <Flag className="h-3 w-3" />
-                    <span>Report</span>
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleLike(item._id)}
+                      className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 transition ${
+                        likedIds.includes(item._id)
+                          ? 'text-[#FF4D00]'
+                          : theme.reportBtn
+                      }`}
+                      title="Relatable"
+                    >
+                      <Heart
+                        className={`h-3 w-3 ${
+                          likedIds.includes(item._id) ? 'fill-[#FF4D00]' : ''
+                        }`}
+                      />
+                      <span className="font-mono-code">{item.likes || 0}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenReport(item)}
+                      className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 transition ${theme.reportBtn}`}
+                      title={user ? 'Report this confession' : 'Sign in to report'}
+                    >
+                      <Flag className="h-3 w-3" />
+                      <span>Report</span>
+                    </button>
+                  </div>
                 </div>
               </motion.article>
             );

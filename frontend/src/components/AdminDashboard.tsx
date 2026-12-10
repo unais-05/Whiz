@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Eye, EyeOff, Flag, KeyRound, Shield, Users } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Flag, KeyRound, Shield, Users } from 'lucide-react';
 import { api, type AdminOverview } from '@/lib/api';
 
 type AdminDashboardProps = {
   token: string;
   isLight: boolean;
+  onBack: () => void;
 };
 
 type AdminTab = 'reports' | 'users' | 'secrets';
 
-export function AdminDashboard({ token, isLight }: AdminDashboardProps) {
+export function AdminDashboard({ token, isLight, onBack }: AdminDashboardProps) {
   const [data, setData] = useState<AdminOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -96,6 +97,19 @@ export function AdminDashboard({ token, isLight }: AdminDashboardProps) {
             </p>
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={onBack}
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+            isLight
+              ? 'border-[#DFDDD4] bg-white text-[#5C5A54] hover:text-[#141413]'
+              : 'border-[#2D2C28] bg-[#1B1A18] text-[#C6C3BA] hover:text-white'
+          }`}
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back
+        </button>
       </div>
 
       {/* Analytics Strip */}

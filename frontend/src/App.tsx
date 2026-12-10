@@ -337,7 +337,11 @@ export default function App() {
         {/* Admin Dashboard View */}
         {tab === 'admin' && user?.role === 'admin' && token ? (
           <main className="py-8">
-            <AdminDashboard token={token} isLight={isLight} />
+            <AdminDashboard
+              token={token}
+              isLight={isLight}
+              onBack={() => setTab('confess')}
+            />
           </main>
         ) : tab === 'wall' ? (
           <main className="py-8">
@@ -347,6 +351,7 @@ export default function App() {
               isLight={isLight}
               onRequireLogin={() => setTab('create')}
               onPostNew={() => setTab('confess')}
+              onBack={() => setTab('confess')}
             />
           </main>
         ) : (
