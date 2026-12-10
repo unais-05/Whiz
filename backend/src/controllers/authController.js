@@ -32,6 +32,7 @@ const sendAuthResponse = (user, statusCode, res) => {
         id: user._id,
         username: user.username,
         email: user.email,
+        role: user.role,
       },
     },
   });
@@ -55,8 +56,11 @@ const signup = async (req, res) => {
       });
     }
 
+    const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    const role = adminEmail && email.trim().toLowerCase() === adminEmail ? 'admin' : 'user';
+
     // `User.create` triggers the `pre('save')` hook in User.js to hash `password`
-    const newUser = await User.create({ username, email, password });
+    const newUser = await User.create({ username, email, password, role });
     sendAuthResponse(newUser, 201, res);
   } catch (err) {
     // MongoDB duplicate key error (code 11000) when username or email already exists
@@ -107,6 +111,13 @@ const login = async (req, res) => {
         status: 'fail',
         message: 'Incorrect email or password',
       });
+    }
+
+    // Automatically promote to admin if email matches ADMIN_EMAIL in .env
+    const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    if (adminEmail && user.email === adminEmail && user.role !== 'admin') {
+      user.role = 'admin';
+      await user.save({ validateBeforeSave: false });
     }
 
     sendAuthResponse(user, 200, res);

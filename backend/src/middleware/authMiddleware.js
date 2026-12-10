@@ -70,4 +70,20 @@ const protect = async (req, res, next) => {
   }
 };
 
-module.exports = { protect };
+// ---------------------------------------------------------------------------
+// [ADMIN] ROLE AUTHORIZATION MIDDLEWARE
+// ---------------------------------------------------------------------------
+// Checks if the logged-in user's role is allowed (e.g. `restrictTo('admin')`).
+// Must ALWAYS run AFTER `protect`, because it relies on `req.user`.
+
+const restrictTo = (...roles) => (req, res, next) => {
+  if (!req.user || !roles.includes(req.user.role)) {
+    return res.status(403).json({
+      status: 'fail',
+      message: 'You do not have permission to perform this action.',
+    });
+  }
+  next();
+};
+
+module.exports = { protect, restrictTo };

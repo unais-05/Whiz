@@ -1,0 +1,181 @@
+const Confession = require('../models/Confession');
+
+// ---------------------------------------------------------------------------
+// [CONFESSION WALL] DUMMY SEED DATA (22 posts -> shows 3 cycling 10-by-10 patterns!)
+// ---------------------------------------------------------------------------
+
+const DUMMY_CONFESSIONS = [
+  'I still check my old best friend’s Spotify playlists just to see what kind of week they’re having.',
+  'I pretended I didn’t see my neighbor at the grocery store so I wouldn’t have to make small talk.',
+  'My whole team thinks I’m a productivity genius, but I mostly just rename variables cleanly and drink iced coffee.',
+  'I’ve kept a ticket stub in my wallet for four years because I can’t bring myself to throw that memory away.',
+  'Sometimes I sit in my parked car for 15 minutes after getting home just to enjoy complete silence.',
+  'I told everyone I was “busy with a deadline” last Friday when I was actually rewatching comfort cartoons in pajamas.',
+  'I accidentally liked a photo from 2019 while stalking someone’s profile and immediately deactivated my account for two days.',
+  'I still rehearse imaginary arguments in the shower that I’ll never actually have.',
+  'I secretly buy the fancy bakery croissants on Mondays and eat them before anyone wakes up.',
+  'I learned 80% of a Node.js course, panicked for 5 months, and still came back to build a real app anyway.',
+  'I keep two different playlists: one for when people are in my car, and one for driving alone at midnight.',
+  'I gave my friend terrible relationship advice two years ago and they’re somehow happily engaged now.',
+  'Whenever a waiter says "enjoy your meal," I still accidentally say "you too" at least once a month.',
+  'I write long honest replies in my notes app and then delete them instead of sending.',
+  'I’ve had the same browser tab open for three months promising myself I’ll read it this weekend.',
+  'I told my boss I understood the spreadsheet, then spent two hours Googling what VLOOKUP actually does.',
+  'I leave one piece of chocolate in the box so I can tell myself I didn’t finish the whole thing.',
+  'I still look back at the city lights whenever a flight takes off, pretending I’m in a movie.',
+  'I bought running shoes in January and they’ve exclusively been used to take out the trash.',
+  'I secretly root for the villain in half the shows I watch because they’re better organized.',
+  'I’ve been using the same "temporary" password for my Wi-Fi since 2021.',
+  'I wrote a secret note on Whiz just to see my own words turn to ash in 30 seconds.',
+];
+
+// Seeds initial dummy confessions once if the collection is completely empty
+const seedDummyConfessionsIfEmpty = async () => {
+  const count = await Confession.countDocuments();
+  if (count > 0) return;
+
+  const now = Date.now();
+  const docs = DUMMY_CONFESSIONS.map((text, idx) => ({
+    text,
+    isHidden: false,
+    // Stagger timestamps by 5 minutes each so ordering is clean
+    createdAt: new Date(now - idx * 5 * 60 * 1000),
+    updatedAt: new Date(now - idx * 5 * 60 * 1000),
+  }));
+
+  await Confession.insertMany(docs);
+};
+
+// ---------------------------------------------------------------------------
+// 1. GET PUBLIC CONFESSION WALL (Public -> GET /api/confessions)
+// ---------------------------------------------------------------------------
+
+const getConfessions = async (req, res) => {
+  try {
+    await seedDummyConfessionsIfEmpty();
+
+    // Only return confessions that are NOT hidden by an admin.
+    // Explicitly select `text createdAt` so `reports` is NEVER leaked to the public!
+    const confessions = await Confession.find({ isHidden: false })
+      .sort('-createdAt')
+      .select('text createdAt');
+
+    res.status(200).json({
+      status: 'success',
+      results: confessions.length,
+      data: { confessions },
+    });
+  } catch (err) {
+    res.status(500).json({
+      status: 'error',
+      message: 'Could not load confessions',
+    });
+  }
+};
+
+// ---------------------------------------------------------------------------
+// 2. POST ANONYMOUS CONFESSION (Public -> POST /api/confessions)
+// ---------------------------------------------------------------------------
+
+const createConfession = async (req, res) => {
+  try {
+    // Example req.body: { text: 'I actually love Monday mornings.' }
+    const { text } = req.body;
+
+    if (!text || typeof text !== 'string' || !text.trim()) {
+      return res.status(400).json({
+        status: 'fail',
+        message: 'Please write a confession before posting',
+      });
+    }
+
+    const confession = await Confession.create({ text: text.trim() });
+
+    res.status(201).json({
+      status: 'success',
+      data: {
+        confession: {
+          _id: confession._id,
+          text: confession.text,
+          createdAt: confession.createdAt,
+        },
+      },
+    });
+  } catch (err) {
+    if (err.name === 'ValidationError') {
+      const message = Object.values(err.errors)
+        .map((e) => e.message)
+        .join(', ');
+      return res.status(400).json({ status: 'fail', message });
+    }
+
+    res.status(500).json({
+      status: 'error',
+      message: 'Could not post confession',
+    });
+  }
+};
+
+// ---------------------------------------------------------------------------
+// 3. REPORT CONFESSION (Protected: login required -> POST /api/confessions/:id/report)
+// ---------------------------------------------------------------------------
+
+const reportConfession = async (req, res) => {
+  try {
+    // Example req.body: { reason: 'Harassment', message: 'Contains someone’s real name' }
+    const { reason, message } = req.body;
+
+    if (!reason || !message || !message.trim()) {
+      return res.status(400).json({
+        status: 'fail',
+        message: 'Both a reason and a message are required to report',
+      });
+    }
+
+    const confession = await Confession.findById(req.params.id);
+    if (!confession) {
+      return res.status(404).json({
+        status: 'fail',
+        message: 'Confession not found',
+      });
+    }
+
+    // Prevent the same logged-in user from submitting duplicate reports on one post
+    const alreadyReported = confession.reports.some(
+      (r) => r.reporter.toString() === req.user._id.toString()
+    );
+    if (alreadyReported) {
+      return res.status(409).json({
+        status: 'fail',
+        message: 'You have already reported this confession',
+      });
+    }
+
+    confession.reports.push({
+      reporter: req.user._id, // Attached by `protect` middleware
+      reason: reason.trim(),
+      message: message.trim(),
+    });
+
+    await confession.save();
+
+    res.status(201).json({
+      status: 'success',
+      message: 'Report submitted for review',
+    });
+  } catch (err) {
+    if (err.name === 'CastError') {
+      return res.status(400).json({
+        status: 'fail',
+        message: 'Invalid confession ID',
+      });
+    }
+
+    res.status(500).json({
+      status: 'error',
+      message: 'Could not submit report',
+    });
+  }
+};
+
+module.exports = { getConfessions, createConfession, reportConfession };
