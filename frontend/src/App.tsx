@@ -15,8 +15,7 @@ import {
   Trash2,
   Unlock,
 } from 'lucide-react';
-import { TopographyBackground } from '@/components/ui/backgrounds-topography';
-import { WhisperBackground } from '@/components/ui/whisper-background';
+import { DotGridBackground } from '@/components/ui/dot-grid-background';
 import { WorkflowModal } from '@/components/ui/workflow-modal';
 import { WhizLogo } from '@/components/ui/whiz-logo';
 import { AshSecretReveal } from '@/components/AshSecretReveal';
@@ -39,7 +38,7 @@ const BURN_PRESETS = [15, 30, 60, 180];
 export default function App() {
   const initialKey = new URLSearchParams(window.location.search).get('key') || '';
   const [tab, setTab] = useState<Tab>('unlock');
-  const [showWorkflow, setShowWorkflow] = useState(!initialKey);
+  const [showWorkflow, setShowWorkflow] = useState(false);
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = localStorage.getItem('whiz_theme');
     return saved === 'light' ? 'light' : 'dark';
@@ -208,20 +207,8 @@ export default function App() {
           : 'bg-[#141413] text-[#F4F2EC]'
       }`}
     >
-      {/* Interactive topography background */}
-      <TopographyBackground
-        className={`fixed inset-0 ${
-          isLight
-            ? 'bg-[radial-gradient(ellipse_at_center,#FFFFFF_0%,#F0EDE4_100%)] text-[#D6D2C7]'
-            : 'bg-[radial-gradient(ellipse_at_center,#1C1B19_0%,#10100F_100%)] text-[#302E2A]'
-        }`}
-        lineColor={isLight ? '#D8D4C8' : '#33302B'}
-        levels={14}
-        speed={0.55}
-      />
-
-      {/* Stylized whispering lips + floating letters animation */}
-      <WhisperBackground theme={theme} />
+      {/* Clean animated dot-matrix background */}
+      <DotGridBackground theme={theme} />
 
       <div className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col px-4 py-5 sm:px-10 sm:py-7">
         {/* Masthead */}
@@ -370,10 +357,10 @@ export default function App() {
                       isLight ? 'text-[#141413]' : 'text-[#F4F2EC]'
                     }`}
                   >
-                    Whisper once.
+                    Drop a secret.
                     <br />
                     <span className="font-hand text-5xl font-bold text-[#FF4D00] sm:text-6xl lg:text-[4.5rem]">
-                      Vanish completely.
+                      Or confess freely.
                     </span>
                   </h1>
                   <p
@@ -381,7 +368,7 @@ export default function App() {
                       isLight ? 'text-[#5C5A54]' : 'text-[#A8A59E]'
                     }`}
                   >
-                    Hide a note behind a{' '}
+                    Send encrypted notes with a{' '}
                     <code
                       className={`font-mono-code rounded px-1.5 py-0.5 text-xs ${
                         isLight
@@ -390,8 +377,8 @@ export default function App() {
                       }`}
                     >
                       phrase--code
-                    </code>
-                    . Anyone with the key can read it before it turns to ash.
+                    </code>{' '}
+                    that burn to ash, or post anonymously to the confession wall.
                   </p>
                 </div>
 

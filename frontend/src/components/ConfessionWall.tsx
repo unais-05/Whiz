@@ -21,16 +21,16 @@ const REPORT_REASONS = [
 
 const BRANCH_FILTERS = ['All', 'CSA', 'CSB', 'CSC', 'CU', 'EEE', 'ECA', 'ECB', 'EB', 'ME'];
 
-// Cycles through 3 rich, distinct card styles every 10 confessions
+// Cycles through 3 subtle, clean card border/surface variations every 10 confessions
 function getCardTheme(index: number, isLight: boolean) {
   const bucket = Math.floor(index / 10) % 3;
 
   if (bucket === 0) {
-    // Batch 1 (1-10): Warm paper card with Signal Orange left edge
+    // Batch 1 (1-10): Crisp paper card with subtle left accent border
     return {
       card: isLight
-        ? 'border-[#DFDDD4] border-l-4 border-l-[#FF4D00] bg-white shadow-[0_6px_20px_rgba(17,17,17,0.05)] text-[#141413]'
-        : 'border-[#34322E] border-l-4 border-l-[#FF4D00] bg-[#F4F2EC] text-[#141413]',
+        ? 'border-[#DFDDD4] border-l-2 border-l-[#FF4D00]/70 bg-white shadow-[0_6px_20px_rgba(17,17,17,0.04)] text-[#141413]'
+        : 'border-[#34322E] border-l-2 border-l-[#FF4D00]/70 bg-[#F4F2EC] text-[#141413]',
       from: 'text-[#141413]',
       to: 'text-[#FF4D00]',
       quote: 'text-[#141413]',
@@ -41,10 +41,10 @@ function getCardTheme(index: number, isLight: boolean) {
   }
 
   if (bucket === 1) {
-    // Batch 2 (11-20): Bold Matte Charcoal card with subtle diagonal lines
+    // Batch 2 (11-20): Matte charcoal card with subtle border
     return {
       card:
-        'border-[#383631] bg-[#1D1C19] text-[#F4F2EC] bg-[repeating-linear-gradient(-45deg,transparent,transparent_12px,rgba(255,255,255,0.025)_12px,rgba(255,255,255,0.025)_13px)] shadow-[0_10px_28px_rgba(0,0,0,0.22)]',
+        'border-[#383631] bg-[#1D1C19] text-[#F4F2EC] shadow-[0_8px_24px_rgba(0,0,0,0.18)]',
       from: 'text-[#F4F2EC]',
       to: 'text-[#FF6B2B]',
       quote: 'text-[#EAE7DF]',
@@ -54,16 +54,23 @@ function getCardTheme(index: number, isLight: boolean) {
     };
   }
 
-  // Batch 3 (21-30): Vibrant Signal Orange card with dot texture
+  // Batch 3 (21-30): Subtle warm-tinted border & soft surface (no loud bright fill)
   return {
-    card:
-      'border-[#E04400] bg-[#FF4D00] text-white bg-[radial-gradient(rgba(255,255,255,0.16)_1px,transparent_1px)] [background-size:14px_14px] shadow-[0_10px_28px_rgba(255,77,0,0.25)]',
-    from: 'text-white',
-    to: 'text-[#141413] bg-white/90 px-1.5 py-0.5 rounded',
-    quote: 'text-white',
-    hint: 'bg-black/20 text-white',
-    meta: 'border-white/20 text-white/80',
-    reportBtn: 'text-white/85 hover:bg-black/15 hover:text-white',
+    card: isLight
+      ? 'border-[#FF4D00]/30 bg-[#FDF9F7] shadow-[0_6px_20px_rgba(17,17,17,0.04)] text-[#141413]'
+      : 'border-[#FF4D00]/35 bg-[#221E1C] text-[#F4F2EC] shadow-[0_8px_24px_rgba(0,0,0,0.18)]',
+    from: isLight ? 'text-[#141413]' : 'text-[#F4F2EC]',
+    to: 'text-[#FF4D00]',
+    quote: isLight ? 'text-[#141413]' : 'text-[#EAE7DF]',
+    hint: isLight
+      ? 'bg-[#F5E7E0] text-[#5C3A2B]'
+      : 'bg-[#332924] text-[#F2D5C8]',
+    meta: isLight
+      ? 'border-black/[0.07] text-[#6E6B64]'
+      : 'border-white/[0.08] text-[#9E8F88]',
+    reportBtn: isLight
+      ? 'text-[#6E6B64] hover:bg-black/5 hover:text-[#FF4D00]'
+      : 'text-[#9E8F88] hover:bg-white/10 hover:text-[#FF6B2B]',
   };
 }
 

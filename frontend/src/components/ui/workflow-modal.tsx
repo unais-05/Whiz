@@ -4,6 +4,7 @@ import {
   Flame,
   KeyRound,
   LockOpen,
+  MessageSquareQuote,
   UserCheck,
   X,
 } from 'lucide-react';
@@ -39,7 +40,7 @@ export function WorkflowModal({
             exit={{ opacity: 0, scale: 0.98, y: 8 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className={`relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border p-5 shadow-2xl sm:p-8 ${
+            className={`relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border p-5 shadow-2xl sm:p-8 ${
               isLight
                 ? 'border-[#E2DFD6] bg-[#F7F6F2] text-[#141413]'
                 : 'border-[#2D2C29] bg-[#1A1A18] text-[#F4F2EC]'
@@ -62,81 +63,70 @@ export function WorkflowModal({
               <div className="mb-2 flex items-center gap-2">
                 <WhizLogo className="size-5 rounded-md" />
                 <p className="font-mono-code text-[11px] uppercase tracking-widest text-[#FF4D00]">
-                  Welcome to Whiz
+                  How Whiz works
                 </p>
               </div>
               <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-                Share private notes that{' '}
+                Secrets that burn, confessions that{' '}
                 <span className="font-hand text-4xl text-[#FF4D00] sm:text-5xl">
-                  disappear.
+                  stay anonymous.
                 </span>
               </h2>
             </div>
 
-            {/* Two-section layout divided by a crisp vertical bar */}
-            <div className="grid gap-6 md:grid-cols-[1fr_1px_1fr] md:gap-7">
-              {/* LEFT SECTION: VIEW A SECRET */}
-              <div className="space-y-4">
+            {/* 3-section layout: View Secret | Create Secret | Confessions */}
+            <div className="grid gap-5 md:grid-cols-[1fr_1px_1fr_1px_1fr] md:gap-5">
+              {/* SECTION 1: VIEW A SECRET */}
+              <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-display text-lg font-bold">
+                  <span className="font-display text-base font-bold">
                     View a secret
                   </span>
                   <span
-                    className={`font-mono-code rounded px-2 py-0.5 text-[10px] uppercase tracking-wider ${
+                    className={`font-mono-code rounded px-2 py-0.5 text-[10px] uppercase ${
                       isLight
                         ? 'bg-[#E6E2D8] text-[#141413]'
                         : 'bg-[#272623] text-[#C6C3BA]'
                     }`}
                   >
-                    No login needed
+                    No login
                   </span>
                 </div>
 
-                {/* Card 1 */}
-                <div className="rounded-xl border border-[#DFDDD4] bg-[#F4F2EC] p-4 text-[#141413]">
-                  <div className="mb-3 flex items-center justify-between rounded-lg border border-[#E2DFD6] bg-white px-3 py-2">
-                    <span className="font-mono-code truncate text-[11px] text-[#5C5A54]">
+                <div className="rounded-xl border border-[#DFDDD4] bg-[#F4F2EC] p-3.5 text-[#141413]">
+                  <div className="mb-2.5 flex items-center justify-between rounded-lg border border-[#E2DFD6] bg-white px-2.5 py-1.5">
+                    <span className="font-mono-code truncate text-[10px] text-[#5C5A54]">
                       bluemoon--a9f2c
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded bg-[#FF4D00] px-2 py-0.5 text-[10px] font-medium text-white">
+                    <span className="inline-flex items-center gap-1 rounded bg-[#FF4D00] px-1.5 py-0.5 text-[10px] font-medium text-white">
                       <LockOpen className="h-2.5 w-2.5" />
                       Reveal
                     </span>
                   </div>
-                  <p className="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[#FF4D00]">
-                    01 · Paste the key
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#52504A]">
-                    Enter the <code className="font-mono-code">phrase--code</code>{' '}
-                    someone shared with you to unlock their message.
+                  <p className="text-xs leading-relaxed text-[#52504A]">
+                    Paste the <code className="font-mono-code">phrase--code</code>{' '}
+                    shared with you to read the message.
                   </p>
                 </div>
 
-                {/* Card 2 */}
-                <div className="rounded-xl border border-[#DFDDD4] bg-[#F4F2EC] p-4 text-[#141413]">
-                  <div className="mb-3 space-y-1.5 rounded-lg border border-[#E2DFD6] bg-white px-3 py-2">
+                <div className="rounded-xl border border-[#DFDDD4] bg-[#F4F2EC] p-3.5 text-[#141413]">
+                  <div className="mb-2 space-y-1 rounded-lg border border-[#E2DFD6] bg-white px-2.5 py-1.5">
                     <div className="flex items-center justify-between text-[10px]">
                       <span className="font-mono-code flex items-center gap-1 font-medium text-[#FF4D00]">
                         <Flame className="h-3 w-3" />
                         ASH IN 30S
                       </span>
-                      <span className="text-[#8E8B83]">auto-vanish</span>
                     </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#ECEAE2]">
+                    <div className="h-1 w-full overflow-hidden rounded-full bg-[#ECEAE2]">
                       <div className="h-full w-2/3 rounded-full bg-[#FF4D00]" />
                     </div>
                   </div>
-                  <p className="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[#FF4D00]">
-                    02 · Read before it burns
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#52504A]">
-                    When the countdown hits zero, the text turns to ash and
-                    vanishes.
+                  <p className="text-xs leading-relaxed text-[#52504A]">
+                    When the countdown hits zero, the message turns to ash.
                   </p>
                 </div>
               </div>
 
-              {/* DIVIDER BAR */}
               <div
                 aria-hidden="true"
                 className={`h-px w-full md:h-auto md:w-px ${
@@ -144,58 +134,89 @@ export function WorkflowModal({
                 }`}
               />
 
-              {/* RIGHT SECTION: CREATE A SECRET */}
-              <div className="space-y-4">
+              {/* SECTION 2: CREATE A SECRET */}
+              <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-display text-lg font-bold">
+                  <span className="font-display text-base font-bold">
                     Create a secret
                   </span>
-                  <span className="font-mono-code rounded bg-[#FF4D00]/15 px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#FF4D00]">
-                    Account required
+                  <span className="font-mono-code rounded bg-[#FF4D00]/15 px-2 py-0.5 text-[10px] uppercase text-[#FF4D00]">
+                    Account
                   </span>
                 </div>
 
-                {/* Card 1 */}
-                <div className="rounded-xl border border-[#DFDDD4] bg-[#F4F2EC] p-4 text-[#141413]">
-                  <div className="mb-3 flex items-center justify-between rounded-lg border border-[#E2DFD6] bg-white px-3 py-2">
-                    <div className="flex items-center gap-2">
-                      <span className="flex size-5 items-center justify-center rounded-full bg-[#141413] text-white">
-                        <UserCheck className="h-2.5 w-2.5" />
-                      </span>
-                      <span className="font-mono-code text-[11px] font-medium text-[#141413]">
-                        @you
-                      </span>
-                    </div>
-                    <span className="rounded bg-[#ECEAE2] px-2 py-0.5 text-[10px] text-[#5C5A54]">
-                      Free &amp; private
+                <div className="rounded-xl border border-[#DFDDD4] bg-[#F4F2EC] p-3.5 text-[#141413]">
+                  <div className="mb-2.5 flex items-center justify-between rounded-lg border border-[#E2DFD6] bg-white px-2.5 py-1.5">
+                    <span className="font-mono-code flex items-center gap-1.5 text-[10px] font-medium">
+                      <UserCheck className="h-3 w-3" />
+                      @you
                     </span>
+                    <span className="text-[10px] text-[#6E6B64]">Private</span>
                   </div>
-                  <p className="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[#FF4D00]">
-                    01 · Sign in &amp; write
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#52504A]">
-                    Create a free account to seal secrets, set the ash timer, or
-                    delete them anytime.
+                  <p className="text-xs leading-relaxed text-[#52504A]">
+                    Sign in to write encrypted notes, set ash timers, or delete
+                    them anytime.
                   </p>
                 </div>
 
-                {/* Card 2 */}
-                <div className="rounded-xl border border-[#DFDDD4] bg-[#F4F2EC] p-4 text-[#141413]">
-                  <div className="mb-3 flex items-center justify-between rounded-lg border border-[#E2DFD6] bg-white px-3 py-2">
-                    <div className="flex items-center gap-1.5">
-                      <KeyRound className="h-3.5 w-3.5 text-[#FF4D00]" />
-                      <span className="font-mono-code text-[11px] text-[#141413]">
-                        bluemoon<span className="text-[#FF4D00]">--a9f2c</span>
-                      </span>
-                    </div>
-                    <span className="text-[10px] text-[#6E6B64]">Anonymous</span>
+                <div className="rounded-xl border border-[#DFDDD4] bg-[#F4F2EC] p-3.5 text-[#141413]">
+                  <div className="mb-2.5 flex items-center gap-1.5 rounded-lg border border-[#E2DFD6] bg-white px-2.5 py-1.5">
+                    <KeyRound className="h-3 w-3 text-[#FF4D00]" />
+                    <span className="font-mono-code text-[10px]">
+                      bluemoon<span className="text-[#FF4D00]">--a9f2c</span>
+                    </span>
                   </div>
-                  <p className="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[#FF4D00]">
-                    02 · Share the key
+                  <p className="text-xs leading-relaxed text-[#52504A]">
+                    Share the key or link—your username is never revealed.
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#52504A]">
-                    Pick a one-word phrase. Whiz adds a random code so nobody
-                    knows who sent it.
+                </div>
+              </div>
+
+              <div
+                aria-hidden="true"
+                className={`h-px w-full md:h-auto md:w-px ${
+                  isLight ? 'bg-[#DFDDD4]' : 'bg-[#2E2D29]'
+                }`}
+              />
+
+              {/* SECTION 3: CONFESSIONS */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-display text-base font-bold">
+                    Confessions
+                  </span>
+                  <span
+                    className={`font-mono-code rounded px-2 py-0.5 text-[10px] uppercase ${
+                      isLight
+                        ? 'bg-[#E6E2D8] text-[#141413]'
+                        : 'bg-[#272623] text-[#C6C3BA]'
+                    }`}
+                  >
+                    No login
+                  </span>
+                </div>
+
+                <div className="rounded-xl border border-[#DFDDD4] bg-[#F4F2EC] p-3.5 text-[#141413]">
+                  <div className="mb-2.5 flex items-center justify-between rounded-lg border border-[#E2DFD6] bg-white px-2.5 py-1.5 text-[10px]">
+                    <span className="font-mono-code font-medium">
+                      From: Anonymous
+                    </span>
+                    <span className="text-[#FF4D00]">CSA · 2nd Yr</span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-[#52504A]">
+                    Post freely to the public wall with optional branch, year, or
+                    gender hints.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-[#DFDDD4] bg-[#F4F2EC] p-3.5 text-[#141413]">
+                  <div className="mb-2.5 flex items-center gap-1.5 rounded-lg border border-[#E2DFD6] bg-white px-2.5 py-1.5 text-[10px]">
+                    <MessageSquareQuote className="h-3 w-3 text-[#FF4D00]" />
+                    <span>View Confessions</span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-[#52504A]">
+                    Browse the wall in the top bar. Sign in if you need to
+                    report a post.
                   </p>
                 </div>
               </div>
