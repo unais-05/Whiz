@@ -357,9 +357,9 @@ export default function App() {
         ) : (
           <>
             {/* Two-column hardware/editorial workspace */}
-            <main className="grid items-center gap-7 py-6 lg:my-auto lg:grid-cols-[1.05fr_1.1fr] lg:gap-16 lg:py-8">
+            <main className="grid items-center gap-5 pt-5 pb-16 lg:my-auto lg:grid-cols-[1.05fr_1.1fr] lg:gap-16 lg:py-8">
               {/* Left: Dynamic Hero context + tactile mode switch */}
-              <div className="space-y-6 sm:space-y-8">
+              <div className="min-w-0 space-y-4 sm:space-y-8">
                 <AnimatePresence mode="wait">
                   {tab === 'confess' && (
                     <motion.div
@@ -382,7 +382,7 @@ export default function App() {
                         </span>
                       </h1>
                       <p
-                        className={`max-w-md text-sm leading-relaxed sm:text-[15px] ${
+                        className={`hidden max-w-md text-sm leading-relaxed sm:block sm:text-[15px] ${
                           isLight ? 'text-[#5C5A54]' : 'text-[#A8A59E]'
                         }`}
                       >

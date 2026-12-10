@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, Loader2, MessageSquareQuote, RotateCcw, Send } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  Loader2,
+  MessageSquareQuote,
+  RotateCcw,
+  Send,
+} from 'lucide-react';
 import { api } from '@/lib/api';
 
 type PostConfessionCardProps = {
@@ -18,12 +25,17 @@ export function PostConfessionCard({
 }: PostConfessionCardProps) {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
+  const [showHints, setShowHints] = useState(false);
   const [hintBranch, setHintBranch] = useState('');
   const [hintYear, setHintYear] = useState('');
   const [hintGender, setHintGender] = useState('');
   const [text, setText] = useState('');
   const [status, setStatus] = useState<'idle' | 'posting' | 'posted'>('idle');
   const [error, setError] = useState('');
+
+  const selectedHintsCount = [hintBranch, hintYear, hintGender].filter(
+    Boolean
+  ).length;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -162,52 +174,80 @@ export function PostConfessionCard({
               </div>
             </div>
 
-            {/* Optional Hints */}
-            <div className="space-y-2 rounded-xl border border-[#E2DFD6] bg-white/75 p-2.5 sm:p-3">
-              <p className="text-xs font-bold text-[#141413]">
-                Any hints about you?
-              </p>
+            {/* Collapsible Optional Hints (keeps card compact on mobile) */}
+            <div className="rounded-xl border border-[#E2DFD6] bg-white/75">
+              <button
+                type="button"
+                onClick={() => setShowHints((prev) => !prev)}
+                className="flex w-full items-center justify-between px-3 py-2.5 text-left"
+              >
+                <span className="text-xs font-bold text-[#141413]">
+                  Any hints about you?
+                  {selectedHintsCount > 0 && (
+                    <span className="font-mono-code ml-2 rounded bg-[#FF4D00]/15 px-1.5 py-0.5 text-[10px] font-medium text-[#FF4D00]">
+                      {selectedHintsCount} selected
+                    </span>
+                  )}
+                </span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 text-[#6E6B64] transition-transform duration-200 ${
+                    showHints ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
 
-              <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
-                <select
-                  value={hintBranch}
-                  onChange={(e) => setHintBranch(e.target.value)}
-                  className="w-full rounded-lg border border-[#DDD9CE] bg-white px-2 py-2 text-xs text-[#141413] outline-none focus:border-[#FF4D00]"
-                >
-                  <option value="">Branch</option>
-                  {BRANCHES.map((b) => (
-                    <option key={b} value={b}>
-                      {b}
-                    </option>
-                  ))}
-                </select>
+              <AnimatePresence initial={false}>
+                {showHints && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.18 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="grid grid-cols-3 gap-1.5 border-t border-[#ECEAE2] p-2.5 sm:gap-2">
+                      <select
+                        value={hintBranch}
+                        onChange={(e) => setHintBranch(e.target.value)}
+                        className="w-full rounded-lg border border-[#DDD9CE] bg-white px-2 py-2 text-xs text-[#141413] outline-none focus:border-[#FF4D00]"
+                      >
+                        <option value="">Branch</option>
+                        {BRANCHES.map((b) => (
+                          <option key={b} value={b}>
+                            {b}
+                          </option>
+                        ))}
+                      </select>
 
-                <select
-                  value={hintYear}
-                  onChange={(e) => setHintYear(e.target.value)}
-                  className="w-full rounded-lg border border-[#DDD9CE] bg-white px-2 py-2 text-xs text-[#141413] outline-none focus:border-[#FF4D00]"
-                >
-                  <option value="">Year</option>
-                  {YEARS.map((y) => (
-                    <option key={y} value={y}>
-                      {y}
-                    </option>
-                  ))}
-                </select>
+                      <select
+                        value={hintYear}
+                        onChange={(e) => setHintYear(e.target.value)}
+                        className="w-full rounded-lg border border-[#DDD9CE] bg-white px-2 py-2 text-xs text-[#141413] outline-none focus:border-[#FF4D00]"
+                      >
+                        <option value="">Year</option>
+                        {YEARS.map((y) => (
+                          <option key={y} value={y}>
+                            {y}
+                          </option>
+                        ))}
+                      </select>
 
-                <select
-                  value={hintGender}
-                  onChange={(e) => setHintGender(e.target.value)}
-                  className="w-full rounded-lg border border-[#DDD9CE] bg-white px-2 py-2 text-xs text-[#141413] outline-none focus:border-[#FF4D00]"
-                >
-                  <option value="">Gender</option>
-                  {GENDERS.map((g) => (
-                    <option key={g} value={g}>
-                      {g}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                      <select
+                        value={hintGender}
+                        onChange={(e) => setHintGender(e.target.value)}
+                        className="w-full rounded-lg border border-[#DDD9CE] bg-white px-2 py-2 text-xs text-[#141413] outline-none focus:border-[#FF4D00]"
+                      >
+                        <option value="">Gender</option>
+                        {GENDERS.map((g) => (
+                          <option key={g} value={g}>
+                            {g}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             <div>
