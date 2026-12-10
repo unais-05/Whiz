@@ -2,10 +2,19 @@ const crypto = require('crypto');
 const Secret = require('../models/Secret');
 const { encrypt, decrypt } = require('../utils/encryption');
 
+// Generates a random 5-character hex suffix (e.g. "a9f2c") from 3 random bytes
 const generateCode = () => crypto.randomBytes(3).toString('hex').slice(0, 5);
 
+// POST /api/secrets (Protected: requires `req.user` from `protect` middleware)
 const createSecret = async (req, res) => {
   try {
+    // Example req.body:
+    // {
+    //   phrase: 'bluemoon',
+    //   message: 'Meet at 9pm!',
+    //   burnAfterReading: false,
+    //   burnAfterSeconds: 30
+    // }
     const {
       message,
       phrase,
@@ -20,6 +29,7 @@ const createSecret = async (req, res) => {
       });
     }
 
+    // Secret messages CAN contain spaces; only trim leading/trailing whitespace
     const cleanMessage = message.trim();
     if (!cleanMessage || cleanMessage.length > 2000) {
       return res.status(400).json({
@@ -28,6 +38,7 @@ const createSecret = async (req, res) => {
       });
     }
 
+    // Secret phrases CANNOT contain spaces
     const cleanPhrase = phrase.trim().toLowerCase();
     if (/\s/.test(cleanPhrase)) {
       return res.status(400).json({
@@ -36,16 +47,16 @@ const createSecret = async (req, res) => {
       });
     }
 
-    const code = generateCode();
-    const lookupKey = `${cleanPhrase}--${code}`;
-    const encryptedMessage = encrypt(cleanMessage);
+    const code = generateCode();                   // e.g. "a9f2c"
+    const lookupKey = `${cleanPhrase}--${code}`;   // e.g. "bluemoon--a9f2c"
+    const encryptedMessage = encrypt(cleanMessage); // e.g. "5cee...:9f0e...:4e61..."
 
     const secret = await Secret.create({
       message: encryptedMessage,
       phrase: cleanPhrase,
       code,
       lookupKey,
-      creator: req.user._id,
+      creator: req.user._id, // Attached by `protect` middleware
       burnAfterReading: Boolean(burnAfterReading),
       burnAfterSeconds: Number(burnAfterSeconds) || 30,
     });
@@ -79,8 +90,10 @@ const createSecret = async (req, res) => {
   }
 };
 
+// POST /api/secrets/unlock (Public: no login required!)
 const unlockSecret = async (req, res) => {
   try {
+    // Example req.body: { lookupKey: 'bluemoon--a9f2c' }
     const { lookupKey } = req.body;
 
     if (!lookupKey || typeof lookupKey !== 'string') {
@@ -100,6 +113,14 @@ const unlockSecret = async (req, res) => {
       });
     }
 
+    // Decrypt the message from MongoDB. Notice `creator` is NEVER included so it stays anonymous!
+    // Example responseData:
+    // {
+    //   message: 'Meet at 9pm!',
+    //   burnAfterReading: false,
+    //   burnAfterSeconds: 30,
+    //   createdAt: 2026-12-10T10:30:00.000Z
+    // }
     const responseData = {
       message: decrypt(secret.message),
       burnAfterReading: secret.burnAfterReading,
@@ -108,7 +129,7 @@ const unlockSecret = async (req, res) => {
     };
 
     if (secret.burnAfterReading) {
-      await secret.deleteOne();
+      await secret.deleteOne(); // Self-destruct immediately after 1st view
     } else {
       secret.views += 1;
       await secret.save();
@@ -126,6 +147,7 @@ const unlockSecret = async (req, res) => {
   }
 };
 
+// GET /api/secrets/my (Protected: lists only the logged-in user's secrets, newest first)
 const getMySecrets = async (req, res) => {
   try {
     const secrets = await Secret.find({ creator: req.user._id })
@@ -145,6 +167,7 @@ const getMySecrets = async (req, res) => {
   }
 };
 
+// DELETE /api/secrets/:id (Protected + Ownership check)
 const deleteSecret = async (req, res) => {
   try {
     const secret = await Secret.findById(req.params.id);
@@ -156,7 +179,8 @@ const deleteSecret = async (req, res) => {
       });
     }
 
-    // Ensure only the creator can delete their own secret
+    // Ownership check: convert MongoDB ObjectIds to strings before comparing with `!==`
+    // (Comparing two ObjectId objects directly checks memory reference, not value!)
     if (secret.creator.toString() !== req.user._id.toString()) {
       return res.status(403).json({
         status: 'fail',
@@ -171,6 +195,7 @@ const deleteSecret = async (req, res) => {
       message: 'Secret deleted',
     });
   } catch (err) {
+    // CastError happens if someone passes a malformed ID (e.g. /api/secrets/123)
     if (err.name === 'CastError') {
       return res.status(400).json({
         status: 'fail',

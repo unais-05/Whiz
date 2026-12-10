@@ -8,12 +8,13 @@ const {
 } = require('../controllers/secretController');
 const { protect } = require('../middleware/authMiddleware');
 
+// Mounted at `/api/secrets` in app.js
 const router = express.Router();
 
-// Limit brute-force attempts on public secret unlocking
+// Rate limiter prevents brute-force guessing of `phrase--code` keys
 const unlockLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 30, // max 30 unlock attempts per IP per 15 mins
+  windowMs: 15 * 60 * 1000, // 15-minute window
+  max: 30,                  // Max 30 unlock attempts per IP per window
   message: {
     status: 'fail',
     message: 'Too many unlock attempts. Please try again in 15 minutes.',
@@ -23,7 +24,7 @@ const unlockLimiter = rateLimit({
 // Public route: anyone with phrase--code can unlock a secret
 router.post('/unlock', unlockLimiter, unlockSecret);
 
-// Protected routes: require logged-in user
+// Protected routes: `protect` runs before each controller
 router.post('/', protect, createSecret);
 router.get('/my', protect, getMySecrets);
 router.delete('/:id', protect, deleteSecret);

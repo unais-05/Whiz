@@ -1,14 +1,23 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
+// Creates a signed JWT containing only the user's MongoDB `_id`.
+// Example returned string: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY3..."
 const signToken = (userId) =>
   jwt.sign({ id: userId }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || '7d',
   });
 
+// Shared helper to format signup/login responses without ever leaking `user.password`
 const sendAuthResponse = (user, statusCode, res) => {
   const token = signToken(user._id);
 
+  // Example JSON sent to frontend:
+  // {
+  //   status: 'success',
+  //   token: 'eyJhbGci...',
+  //   data: { user: { id: '6758...', username: 'unais', email: 'unais@example.com' } }
+  // }
   res.status(statusCode).json({
     status: 'success',
     token,
@@ -22,8 +31,10 @@ const sendAuthResponse = (user, statusCode, res) => {
   });
 };
 
+// POST /api/auth/signup
 const signup = async (req, res) => {
   try {
+    // Example req.body: { username: 'unais', email: 'unais@example.com', password: 'password123' }
     const { username, email, password } = req.body;
 
     if (!username || !email || !password) {
@@ -33,9 +44,12 @@ const signup = async (req, res) => {
       });
     }
 
+    // `User.create` triggers the `pre('save')` hook in User.js to hash `password` before saving
     const newUser = await User.create({ username, email, password });
     sendAuthResponse(newUser, 201, res);
   } catch (err) {
+    // MongoDB duplicate key error (code 11000) when username or email already exists
+    // Example `err.keyValue`: { email: 'unais@example.com' }
     if (err.code === 11000) {
       const field = Object.keys(err.keyValue)[0];
       return res.status(409).json({
@@ -44,6 +58,7 @@ const signup = async (req, res) => {
       });
     }
 
+    // Mongoose schema validation error (e.g. password < 6 chars)
     if (err.name === 'ValidationError') {
       const message = Object.values(err.errors)
         .map((e) => e.message)
@@ -58,8 +73,10 @@ const signup = async (req, res) => {
   }
 };
 
+// POST /api/auth/login
 const login = async (req, res) => {
   try {
+    // Example req.body: { email: 'unais@example.com', password: 'password123' }
     const { email, password } = req.body;
 
     if (!email || !password) {
@@ -69,9 +86,10 @@ const login = async (req, res) => {
       });
     }
 
-    // Explicitly include password because select: false is set on the schema
+    // `.select('+password')` temporarily overrides `select: false` so we can verify the hash
     const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
 
+    // Call instance method `user.correctPassword(...)` defined in User.js
     if (!user || !(await user.correctPassword(password))) {
       return res.status(401).json({
         status: 'fail',
@@ -88,6 +106,7 @@ const login = async (req, res) => {
   }
 };
 
+// GET /api/auth/me (protected — `req.user` was attached by `protect` middleware)
 const getMe = (req, res) => {
   res.status(200).json({
     status: 'success',
