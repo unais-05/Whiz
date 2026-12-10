@@ -21,41 +21,45 @@ const REPORT_REASONS = [
 
 const BRANCH_FILTERS = ['All', 'CSA', 'CSB', 'CSC', 'CU', 'EEE', 'ECA', 'ECB', 'EB', 'ME'];
 
-// Consistent card surface matching dark/light mode, with only a subtle border change every 10 posts
+// Creamy white cards with subtle border color shifts (grey -> orange -> charcoal) every 10 posts
 function getCardTheme(index: number, isLight: boolean) {
   const bucket = Math.floor(index / 10) % 3;
 
-  const borderClass =
-    bucket === 0
-      ? isLight
-        ? 'border-[#E2DFD6]'
-        : 'border-[#2B2925]'
-      : bucket === 1
-        ? 'border-[#FF4D00]/40'
-        : isLight
-          ? 'border-dashed border-[#C7C2B6]'
-          : 'border-dashed border-[#4A463E]';
-
   if (isLight) {
+    const borderClass =
+      bucket === 0
+        ? 'border-[#D6D2C7]'
+        : bucket === 1
+          ? 'border-[#FF4D00]/55'
+          : 'border-[#141413]/35';
+
     return {
-      card: `${borderClass} bg-white text-[#141413] shadow-[0_4px_16px_rgba(17,17,17,0.03)]`,
+      card: `border-[1.5px] ${borderClass} bg-white text-[#141413] shadow-[0_6px_18px_rgba(17,17,17,0.04)]`,
       from: 'text-[#141413]',
       to: 'text-[#FF4D00]',
       quote: 'text-[#262522]',
       hint: 'bg-[#F4F2EC] text-[#5C5A54]',
-      meta: 'border-[#F0EEE8] text-[#78756E]',
+      meta: 'border-[#ECEAE2] text-[#78756E]',
       reportBtn: 'text-[#78756E] hover:bg-black/5 hover:text-[#FF4D00]',
     };
   }
 
+  // Dark mode: Creamy off-white cards with shifting border shades
+  const borderClass =
+    bucket === 0
+      ? 'border-[#C9C4B8]'
+      : bucket === 1
+        ? 'border-[#FF4D00]/65'
+        : 'border-[#6E6B64]';
+
   return {
-    card: `${borderClass} bg-[#191816]/95 text-[#F4F2EC]`,
-    from: 'text-[#F4F2EC]',
-    to: 'text-[#FF6B2B]',
-    quote: 'text-[#E5E2D9]',
-    hint: 'bg-[#252320] text-[#B8B4AA]',
-    meta: 'border-[#272521] text-[#8E8B83]',
-    reportBtn: 'text-[#8E8B83] hover:bg-white/5 hover:text-[#FF6B2B]',
+    card: `border-[1.5px] ${borderClass} bg-[#F4F2EC] text-[#141413] shadow-[0_12px_28px_rgba(0,0,0,0.28)]`,
+    from: 'text-[#141413]',
+    to: 'text-[#FF4D00]',
+    quote: 'text-[#22211E]',
+    hint: 'bg-[#E6E2D8] text-[#45433E]',
+    meta: 'border-[#E2DFD6] text-[#6E6B64]',
+    reportBtn: 'text-[#6E6B64] hover:bg-black/5 hover:text-[#FF4D00]',
   };
 }
 
