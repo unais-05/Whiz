@@ -27,8 +27,8 @@ export function WhisperBackground({ theme = 'dark' }: WhisperBackgroundProps) {
         <motion.div
           animate={{ y: [0, -6, 0] }}
           transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-          className={`absolute -bottom-6 -left-10 sm:bottom-6 sm:left-6 ${
-            isLight ? 'opacity-15 md:opacity-20' : 'opacity-20 md:opacity-25'
+          className={`-bottom-10 -left-16 origin-bottom-left scale-75 sm:bottom-6 sm:left-6 sm:scale-100 absolute ${
+            isLight ? 'opacity-10 sm:opacity-20' : 'opacity-15 sm:opacity-25'
           }`}
         >
           <svg

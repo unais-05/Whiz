@@ -39,7 +39,7 @@ export function WorkflowModal({
             exit={{ opacity: 0, scale: 0.98, y: 8 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className={`relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border p-6 shadow-2xl sm:p-8 ${
+            className={`relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border p-5 shadow-2xl sm:p-8 ${
               isLight
                 ? 'border-[#E2DFD6] bg-[#F7F6F2] text-[#141413]'
                 : 'border-[#2D2C29] bg-[#1A1A18] text-[#F4F2EC]'

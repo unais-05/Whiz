@@ -218,17 +218,17 @@ export default function App() {
       {/* Stylized whispering lips + floating letters animation */}
       <WhisperBackground theme={theme} />
 
-      <div className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col px-6 py-7 sm:px-10">
+      <div className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col px-4 py-5 sm:px-10 sm:py-7">
         {/* Masthead */}
         <header
-          className={`flex items-center justify-between border-b pb-5 ${
+          className={`flex items-center justify-between border-b pb-4 sm:pb-5 ${
             isLight ? 'border-[#E2DFD6]' : 'border-[#292824]'
           }`}
         >
-          <div className="flex items-center gap-2.5">
-            <WhizLogo className="size-7" />
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <WhizLogo className="size-6 sm:size-7" />
             <span
-              className={`font-display text-2xl font-extrabold tracking-tight ${
+              className={`font-display text-xl font-extrabold tracking-tight sm:text-2xl ${
                 isLight ? 'text-[#141413]' : 'text-[#F4F2EC]'
               }`}
             >
@@ -236,12 +236,12 @@ export default function App() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5 text-xs">
+          <div className="flex items-center gap-2 text-xs sm:gap-2.5">
             <button
               type="button"
               onClick={toggleTheme}
               title={isLight ? 'Switch to dark mode' : 'Switch to white mode'}
-              className={`rounded-lg border p-1.5 transition ${
+              className={`rounded-lg border p-2 transition sm:p-1.5 ${
                 isLight
                   ? 'border-[#DFDDD4] bg-white text-[#5C5A54] hover:text-[#141413]'
                   : 'border-[#2D2C28] bg-[#1B1A18] text-[#C6C3BA] hover:text-white'
@@ -257,14 +257,15 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowWorkflow(true)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 transition ${
+              aria-label="How it works"
+              className={`inline-flex items-center gap-1.5 rounded-lg border p-2 transition sm:px-3 sm:py-1.5 ${
                 isLight
                   ? 'border-[#DFDDD4] bg-white text-[#5C5A54] hover:text-[#141413]'
                   : 'border-[#2D2C28] bg-[#1B1A18] text-[#C6C3BA] hover:border-[#44423C] hover:text-white'
               }`}
             >
               <HelpCircle className="h-3.5 w-3.5 text-[#FF4D00]" />
-              <span>How it works</span>
+              <span className="hidden sm:inline">How it works</span>
             </button>
 
             {user ? (
@@ -300,23 +301,23 @@ export default function App() {
         </header>
 
         {/* Two-column hardware/editorial workspace */}
-        <main className="my-auto grid items-center gap-12 py-8 lg:grid-cols-[1.05fr_1.1fr] lg:gap-16">
+        <main className="grid items-center gap-7 py-6 lg:my-auto lg:grid-cols-[1.05fr_1.1fr] lg:gap-16 lg:py-8">
           {/* Left: Editorial context + tactile mode switch */}
-          <div className="space-y-8">
-            <div className="space-y-4">
+          <div className="space-y-6 sm:space-y-8">
+            <div className="space-y-3 sm:space-y-4">
               <h1
-                className={`font-display text-5xl leading-[1.02] font-extrabold tracking-tight sm:text-[3.75rem] ${
+                className={`font-display text-4xl leading-[1.03] font-extrabold tracking-tight sm:text-5xl lg:text-[3.75rem] ${
                   isLight ? 'text-[#141413]' : 'text-[#F4F2EC]'
                 }`}
               >
                 Whisper once.
                 <br />
-                <span className="font-hand text-6xl font-bold text-[#FF4D00] sm:text-[4.5rem]">
+                <span className="font-hand text-5xl font-bold text-[#FF4D00] sm:text-6xl lg:text-[4.5rem]">
                   Vanish completely.
                 </span>
               </h1>
               <p
-                className={`max-w-md text-[15px] leading-relaxed ${
+                className={`max-w-md text-sm leading-relaxed sm:text-[15px] ${
                   isLight ? 'text-[#5C5A54]' : 'text-[#A8A59E]'
                 }`}
               >
@@ -337,7 +338,7 @@ export default function App() {
             {/* Liquid-glass segmented switcher */}
             <LayoutGroup id="whiz-mode-tabs">
               <div
-                className={`inline-flex items-center rounded-full border p-1 backdrop-blur-md ${
+                className={`grid w-full grid-cols-2 items-center rounded-full border p-1 backdrop-blur-md sm:inline-flex sm:w-auto ${
                   isLight
                     ? 'border-black/10 bg-white/60 shadow-[inset_0_1px_1px_rgba(255,255,255,0.8)]'
                     : 'border-white/15 bg-white/[0.06] shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]'
@@ -346,7 +347,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setTab('unlock')}
-                  className={`relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors duration-200 ${
+                  className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-4 ${
                     tab === 'unlock'
                       ? isLight
                         ? 'text-[#141413]'
@@ -383,7 +384,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setTab('create')}
-                  className={`relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors duration-200 ${
+                  className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-4 ${
                     tab === 'create'
                       ? isLight
                         ? 'text-[#141413]'
@@ -421,7 +422,7 @@ export default function App() {
           </div>
 
           {/* Right: Warm Off-White Hardware Vault Card */}
-          <div className="flex min-h-[360px] flex-col justify-center space-y-5 text-[#141413]">
+          <div className="flex flex-col space-y-5 text-[#141413] lg:min-h-[360px] lg:justify-center">
             <AnimatePresence mode="wait">
               {tab === 'unlock' && (
                 <motion.div
@@ -463,9 +464,9 @@ export default function App() {
                           onChange={(e) => setLookupInput(e.target.value)}
                           placeholder="bluemoon--a9f2c"
                           required
-                          className="font-mono-code w-full rounded-lg border border-[#C9C5B9] bg-white px-4 py-3 pr-20 text-sm text-[#141413] outline-none transition placeholder:text-[#A8A499] focus:border-[#FF4D00]"
+                          className="font-mono-code w-full rounded-lg border border-[#C9C5B9] bg-white px-4 py-3 text-base text-[#141413] outline-none transition placeholder:text-[#A8A499] focus:border-[#FF4D00] sm:pr-20 sm:text-sm"
                         />
-                        <kbd className="font-mono-code pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded border border-[#E2DFD6] bg-[#FAF8F4] px-1.5 py-0.5 text-[10px] text-[#8E8B83]">
+                        <kbd className="font-mono-code pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded border border-[#E2DFD6] bg-[#FAF8F4] px-1.5 py-0.5 text-[10px] text-[#8E8B83] sm:inline-block">
                           Enter ↵
                         </kbd>
                       </div>
@@ -538,7 +539,7 @@ export default function App() {
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       required
-                      className="w-full rounded-xl border border-[#DDD9CE] bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#FF4D00]"
+                      className="w-full rounded-xl border border-[#DDD9CE] bg-white px-3.5 py-2.5 text-base outline-none transition focus:border-[#FF4D00] sm:text-sm"
                     />
                   )}
                   <input
@@ -547,7 +548,7 @@ export default function App() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="w-full rounded-xl border border-[#DDD9CE] bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#FF4D00]"
+                    className="w-full rounded-xl border border-[#DDD9CE] bg-white px-3.5 py-2.5 text-base outline-none transition focus:border-[#FF4D00] sm:text-sm"
                   />
                   <input
                     type="password"
@@ -555,7 +556,7 @@ export default function App() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    className="w-full rounded-xl border border-[#DDD9CE] bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#FF4D00]"
+                    className="w-full rounded-xl border border-[#DDD9CE] bg-white px-3.5 py-2.5 text-base outline-none transition focus:border-[#FF4D00] sm:text-sm"
                   />
 
                   {authError && (
@@ -687,7 +688,7 @@ export default function App() {
                         }
                         placeholder="bluemoon"
                         required
-                        className="font-mono-code w-full rounded-xl border border-[#DDD9CE] bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#FF4D00]"
+                        className="font-mono-code w-full rounded-xl border border-[#DDD9CE] bg-white px-3.5 py-2.5 text-base outline-none transition focus:border-[#FF4D00] sm:text-sm"
                       />
                     </div>
 
@@ -701,7 +702,7 @@ export default function App() {
                         onChange={(e) => setMessage(e.target.value)}
                         placeholder="Write what you want to share..."
                         required
-                        className="w-full resize-none rounded-xl border border-[#DDD9CE] bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#FF4D00]"
+                        className="w-full resize-none rounded-xl border border-[#DDD9CE] bg-white px-3.5 py-2.5 text-base outline-none transition focus:border-[#FF4D00] sm:text-sm"
                       />
                     </div>
 
